@@ -18,6 +18,7 @@ main{gap:10px}.card{padding:12px;gap:8px;border-radius:12px}.top{padding-block:1
 .perrow{display:flex;gap:6px}.perb{flex:1;min-width:0;min-height:44px}.perb[aria-pressed="true"]{background:var(--claret);border-color:var(--claret);color:var(--on-claret)}
 .fixg{text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0;flex:1}.fixg i{font-style:normal;font-size:12px;color:var(--accent-text);text-decoration:underline;margin-left:4px}.pick.on{outline:3px solid var(--claret)}.livebar{align-items:center}.livet{flex:1;font:700 18px/1 var(--f-display)}
 .instbar{display:flex;align-items:center;gap:10px;margin:0 16px 8px;padding:8px 10px;border-radius:12px;background:var(--soft-claret);border:1px solid var(--line)}.instbar div{flex:1;display:flex;flex-direction:column;font-size:14px}.instbar span{font-size:12px;color:var(--muted)}.instbar .btn{min-height:40px}.steps{padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:16px}
+.tap{cursor:pointer}.tapi{font-style:normal;font-size:12px;color:var(--accent-text);text-decoration:underline;margin-left:4px}
 </style>
 <title>Chesham U11 Scorebook</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Lexend:wght@400;500;600&display=swap">
@@ -493,7 +494,7 @@ function matchView(){
   if(sq.length){
     h+='<section class="card"><h2>Chesham squad</h2><ul class="who-list">'+sq.map(function(p){
       var c=m.goals.filter(function(g){return g.team==='us'&&g.scorer===p.id;}).length;
-      return '<li><div class="shirt'+(p.num?'':' none')+'">'+(p.num?esc(p.num):'?')+'</div><div>'+esc(p.name)+(p.gk?'<span class="tag">GK</span>':'')+'</div><div class="goalsn">'+(c?c+(c===1?' goal':' goals'):'')+'</div></li>';
+      return '<li'+(S.matches.some(function(mm){return mm.goals.some(function(g){return g.scorer===p.id;});})?' class="tap" data-act="player" data-pid="'+p.id+'"':'')+'><div class="shirt'+(p.num?'':' none')+'">'+(p.num?esc(p.num):'?')+'</div><div>'+esc(p.name)+(p.gk?'<span class="tag">GK</span>':'')+'</div><div class="goalsn">'+(c?c+(c===1?' goal':' goals'):'')+'</div></li>';
     }).join('')+'</ul><button class="btn ghost" data-act="tab" data-tab="squad">'+(ADMIN?'Edit shirt numbers':'See full squad')+'</button></section>';
   }
   return h;
@@ -544,7 +545,7 @@ function resultsView(){
   tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
   var sc=Object.keys(tally).map(function(id){return {p:byId(S.players,id),n:tally[id]};}).filter(function(x){return x.p;}).sort(function(a,b){return b.n-a.n;});
   h+='<section class="card"><h2>Top scorers</h2>';
-  if(sc.length)h+='<ul class="who-list">'+sc.map(function(x){return '<li><div class="shirt'+(x.p.num?'':' none')+'">'+(x.p.num?esc(x.p.num):'?')+'</div><div>'+esc(x.p.name)+'</div><div class="goalsn">'+x.n+(x.n===1?' goal':' goals')+'</div></li>';}).join('')+'</ul>';
+  if(sc.length)h+='<ul class="who-list">'+sc.map(function(x){return '<li class="tap" data-act="player" data-pid="'+x.p.id+'"><div class="shirt'+(x.p.num?'':' none')+'">'+(x.p.num?esc(x.p.num):'?')+'</div><div>'+esc(x.p.name)+' <i class="tapi">games</i></div><div class="goalsn">'+x.n+(x.n===1?' goal':' goals')+'</div></li>';}).join('')+'</ul>';
   else h+='<p class="hint">Scorers show here once you log goals with a name.</p>';
   return h+'</section>';
 }
@@ -613,6 +614,13 @@ function sheetHtml(){
     var mode=s.mode||(m.status==='final'?'full':'quick');
     var msg=mode==='quick'?buildQuick(m):buildMsg(m);
     h='<div class="sheet-top"><h3>Share to WhatsApp</h3>'+close+'</div><div class="row"><button class="btn'+(mode==='quick'?' primary':'')+'" data-act="shareMode" data-mode="quick">Quick update</button><button class="btn'+(mode==='full'?' primary':'')+'" data-act="shareMode" data-mode="full">Full report</button></div><label class="lab">Message<textarea class="field" id="sText" rows="10">'+esc(msg)+'</textarea></label><div class="row"><button class="btn primary big" data-act="shareOpen">Open WhatsApp</button><button class="btn big" data-act="copyMsg">Copy message</button></div><p class="hint">You can edit the message before sending.</p>';
+  } else if(s.type==='player'){
+    var pl=byId(S.players,s.pid),rows=[],tot=0;
+    S.matches.filter(function(x){return x.teamId===(pl&&pl.teamId);}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).forEach(function(x){
+      var gl=x.goals.filter(function(g){return g.scorer===s.pid;});if(!gl.length)return;tot+=gl.length;
+      var tx=teamOf(x),det=gl.map(function(g){var gp=goalPer(x,g);return (gp?tx.unit.charAt(0)+gp:'')+(g.min!=null?' '+g.min+"'":'');}).map(function(z){return z.trim();}).filter(Boolean).join(', ');
+      rows.push('<button class="mrow" data-act="openMatch" data-mid="'+x.id+'"><span class="d">'+esc(shortDate(x.date))+'</span><span><span class="o">vs '+esc(x.opp)+'</span><br><span class="s">'+(det?esc(det):'Time not logged')+'</span></span><span class="r"><b>'+x.us+' - '+x.them+'</b><br><span class="s">'+gl.length+(gl.length===1?' goal':' goals')+'</span></span></button>');});
+    h='<div class="sheet-top"><h3>'+(pl?esc(pl.name):'Player')+': '+tot+(tot===1?' goal':' goals')+'</h3>'+close+'</div>'+(rows.length?'<div class="list">'+rows.join('')+'</div>':'<p class="hint">No goals logged yet.</p>');
   } else if(s.type==='install'){
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
     h='<div class="sheet-top"><h3>Add to Home Screen</h3>'+close+'</div>'+(ios?'<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>':'<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>3 dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>');
@@ -749,7 +757,7 @@ app.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el||!S)return;
   var act=el.getAttribute('data-act');
   if(act==='backdrop'){if(e.target===el){ui.sheet=null;render();}return;}
-  if(REMOTE&&!ADMIN&&['team','tab','close','pick','openMatch','adminBtn','doLogin','notify','alertsOff','toggleFix','install','noInstall'].indexOf(act)<0)return;
+  if(REMOTE&&!ADMIN&&['team','tab','close','pick','openMatch','adminBtn','doLogin','notify','alertsOff','toggleFix','install','noInstall','player'].indexOf(act)<0)return;
   if(el.hasAttribute('data-confirm')&&el.getAttribute('data-sure')!=='1'){
     el.setAttribute('data-sure','1');el.setAttribute('data-label',el.textContent);
     el.textContent=el.classList.contains('x')?'Sure?':'Tap again to confirm';
@@ -785,6 +793,7 @@ app.addEventListener('click',function(e){
     case 'toggleFix':ui.showFix=!ui.showFix;render();break;
     case 'install':if(DEFER){DEFER.prompt();DEFER.userChoice&&DEFER.userChoice.then(function(){DEFER=null;render();});}else{ui.sheet={type:'install'};render();}break;
     case 'noInstall':try{localStorage.setItem(LS+'-noinstall','1');}catch(e){}render();break;
+    case 'player':ui.sheet={type:'player',pid:el.getAttribute('data-pid')};render();break;
     case 'minAdj':var gi=$('#gMin');if(gi){var cv=toInt(gi.value);gi.value=Math.max(0,(cv===null?0:cv)+toInt(el.getAttribute('data-d')));}break;
     case 'quick':ui.sheet={type:'quick',id:m.id};render();break;
     case 'qAdd':var qm1=quickRead();if(qm1){var tm1=el.getAttribute('data-t');qm1.goals.push({id:uid(),team:tm1,min:null,scorer:null});if(qm1.goals.filter(function(x){return x.team===tm1;}).length>qm1[tm1])qm1[tm1]++;render();}break;
