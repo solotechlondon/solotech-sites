@@ -239,7 +239,10 @@ function normalise(d){
   return o;
 }
 function team(){var t=byId(S.teams,ui.team);if(!t){t=S.teams[0];ui.team=t.id;}return t;}
-function teamOf(m){return byId(S.teams,m.teamId)||S.teams[0];}
+function unitFor(n){return n===2?'Half':n===3?'Third':n===4?'Quarter':'Period';}
+function teamOf(m){var t=byId(S.teams,m.teamId)||S.teams[0];
+  if(m&&(m.n||m.len)){var c={};for(var k in t)c[k]=t[k];if(m.n){c.n=m.n;if(m.n!==t.n)c.unit=unitFor(m.n);}if(m.len)c.len=m.len;return c;}
+  return t;}
 function tMatches(){var t=team();return S.matches.filter(function(m){return m.teamId===t.id;});}
 function teamPlayers(tid){return S.players.filter(function(p){return p.teamId===tid;});}
 function sortedPlayers(list){
@@ -401,7 +404,7 @@ function periodLines(m,upTo){var t=teamOf(m),L=[];
 function htScore(m,upTo){var u=0,th=0;m.goals.forEach(function(g){var p=goalPer(m,g);if(p&&p<=upTo){if(g.team==='us')u++;else th++;}});return u+' - '+th;}
 function buildPeriod(m,startNext){var t=teamOf(m),p=Math.max(1,Math.min(t.n,m.clock.p||1));
   if(startNext)return '▶ '+t.unit+' '+p+' under way\n'+t.name+' '+m.us+' - '+m.them+' '+m.opp;
-  var ht=(t.n===4&&p===2);
+  var ht=(t.n===4&&p===2)||(t.n===2&&p===1);
   var L=['⏸ '+(ht?'HALF TIME':'END OF '+t.unit.toUpperCase()+' '+p)+(m.comp?' ('+m.comp+')':''),t.name+' '+m.us+' - '+m.them+' '+m.opp,''];
   return L.concat(periodLines(m,p)).join('\n').replace(/\n+$/,'');}
 function buildKickoff(m){
@@ -595,6 +598,8 @@ function sheetHtml(){
     h+='<label class="lab">Opponent<input class="field" id="mOpp" value="'+esc(d.opp)+'" placeholder="e.g. Aylesbury" autocapitalize="words"'+(ed?'':' data-autofocus')+'></label><div id="mErr" class="err" hidden>Enter the opponent name.</div>';
     h+='<div class="two"><label class="lab">Date<input class="field" type="date" id="mDate" value="'+esc(d.date)+'"></label><label class="lab">Kick off<input class="field" type="time" id="mKo" value="'+esc(d.ko)+'"></label></div>';
     h+='<label class="lab">Venue<input class="field" id="mVen" list="venList" value="'+esc(d.venue)+'" placeholder="Ground and postcode"><datalist id="venList">'+venues.map(function(v){return '<option value="'+esc(v)+'">';}).join('')+'</datalist></label>';
+    var dn=(ed&&ed.n)||tm0.n,dl=(ed&&ed.len)||tm0.len;
+    h+='<div class="two"><label class="lab">Periods<select class="field" id="mN">'+[1,2,3,4].map(function(n){return '<option value="'+n+'"'+(n===dn?' selected':'')+'>'+n+(n===2?' (halves)':n===3?' (thirds)':n===4?' (quarters)':' (full game)')+(n===tm0.n?' - default':'')+'</option>';}).join('')+'</select></label><label class="lab">Minutes each<input class="field" id="mLen" inputmode="decimal" value="'+dl+'"></label></div>';
     h+='<details'+(ed?' open':'')+'><summary>More options</summary><div style="display:flex;flex-direction:column;gap:14px;padding-top:10px">';
     h+='<div class="two"><label class="lab">Meet time<input class="field" type="time" id="mMeet" value="'+esc(d.meet)+'"></label><label class="lab">Competition<input class="field" id="mComp" list="compList" value="'+esc(d.comp)+'"><datalist id="compList"><option value="'+esc(tm0.comp||tm0.sub)+'"><option value="Friendly"><option value="Cup"></datalist></label></div>';
     h+='<div><p class="hint" style="margin-bottom:8px">Squad (everyone ticked by default)</p><div class="sq">'+sortedPlayers(teamPlayers(tm0.id)).map(function(p){return '<label><input type="checkbox" name="sq" value="'+p.id+'"'+(d.squad.indexOf(p.id)>-1?' checked':'')+'>'+(p.num?'#'+esc(p.num)+' ':'')+esc(p.name)+'</label>';}).join('')+'</div></div>';
@@ -724,12 +729,15 @@ function saveMatch(){
   var sq=[].slice.call(app.querySelectorAll('input[name=sq]:checked')).map(function(i){return i.value;});
   var vals={opp:opp,date:$('#mDate').value,comp:$('#mComp').value.trim(),meet:$('#mMeet').value,ko:$('#mKo').value,venue:$('#mVen').value.trim(),squad:sq};
   var id=ui.sheet.id,m=id?byId(S.matches,id):null;
+  var tmd=m?(byId(S.teams,m.teamId)||S.teams[0]):team();
+  var pn=toInt($('#mN').value)||tmd.n,pl2=parseFloat(String($('#mLen').value).replace(',','.'));if(!(pl2>0&&pl2<=90))pl2=tmd.len;
+  if(pn===tmd.n&&pl2===tmd.len){vals.n=null;vals.len=null;}else{vals.n=pn;vals.len=pl2;}
   if(m){
-    for(var k in vals)m[k]=vals[k];
+    for(var k in vals){if(vals[k]===null)delete m[k];else m[k]=vals[k];}
     m.us=Math.max(0,toInt($('#mUs').value)||0);m.them=Math.max(0,toInt($('#mThem').value)||0);
   } else {
     m={id:uid(),status:'upcoming',us:0,them:0,goals:[],oppNums:[],teamId:ui.team,clock:{run:false,at:0,el:0}};
-    for(var j in vals)m[j]=vals[j];
+    for(var j in vals){if(vals[j]!==null)m[j]=vals[j];}
     var pl=app.querySelector('input[name=mStat]:checked');
     if(pl&&pl.value==='final'){m.status='final';m.us=Math.max(0,toInt($('#mUs').value)||0);m.them=Math.max(0,toInt($('#mThem').value)||0);}
     S.matches.push(m);ui.mid=m.id;ui.tab='match';
