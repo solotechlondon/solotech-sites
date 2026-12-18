@@ -154,6 +154,21 @@ label.lab .field{color:var(--fg)}
 .tab{min-height:56px;border:0;background:transparent;border-radius:10px;font-weight:500;color:var(--muted);cursor:pointer;border-top:4px solid transparent}
 .tab[aria-current="page"]{color:var(--accent-text);font-weight:600;border-top-color:var(--claret)}
 
+/* motion */
+.tabs div{position:relative}
+.tabpill{position:absolute;top:0;bottom:0;left:0;width:calc((100% - 12px)/3);border-radius:10px;background:var(--claret);opacity:.1;pointer-events:none}
+.tab{position:relative;z-index:1}
+.hold{position:relative;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.hold::after{content:"";position:absolute;inset:0;background:currentColor;opacity:.22;transform:scaleX(0);transform-origin:left}
+.hold.holding::after{transform:scaleX(1);transition:transform .7s linear}
+.sk{display:flex;flex-direction:column;gap:12px}.sk i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,var(--line),var(--surface),var(--line));background-size:200% 100%}
+.sk i.b{height:72px;border-radius:14px}.sk i.s{width:55%}
+.prog{position:relative;overflow:hidden}
+.prog::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:100%;background:currentColor;opacity:.5;transform:scaleX(0);transform-origin:left;animation:progfill .4s ease-out forwards}
+@keyframes progfill{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion: no-preference){.sk i{animation:skm 1.2s linear infinite}@keyframes skm{to{background-position:-200% 0}}.tabpill{transition:transform .28s cubic-bezier(.3,.8,.3,1)}}
+@media (prefers-reduced-motion: reduce){.hold.holding::after{transition-duration:.01s}.prog::after{animation-duration:.01s}}
+
 .back{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);width:100%;max-width:560px;max-height:90%;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px}
 .sheet h3{font:700 26px/1.1 var(--f-display);text-transform:uppercase}
@@ -434,11 +449,14 @@ function teamsHtml(){
 function headerHtml(){
   return '<header class="top"><div class="club">Chesham Utd U11<small>Scorebook'+(REMOTE&&!ADMIN?' (view only)':'')+(TEST?' (TEST MODE)':'')+'</small></div><div class="hdr-r"><div class="sync" id="sync" data-s="'+ui.status+'" role="status">'+(STATUS[ui.status]||'')+'</div>'+(REMOTE&&CFG.vapid?'<button class="lb" data-act="notify" aria-label="'+(PUSH.on?'Turn goal alerts off':'Turn goal alerts on')+'">'+(PUSH.on?'\uD83D\uDD14':'\uD83D\uDD15')+'</button>':'')+(REMOTE?'<button class="lb" data-act="adminBtn">'+(ADMIN?'Log out':'Admin')+'</button>':'')+'</div></header>';
 }
+var lastTabIx=null;
 function tabsHtml(){
   var t=[['match','Match'],['squad','Squad'],['results','Results']];
-  return '<nav class="tabs" aria-label="Sections"><div>'+t.map(function(x){return '<button class="tab" data-act="tab" data-tab="'+x[0]+'"'+(ui.tab===x[0]?' aria-current="page"':'')+'>'+x[1]+'</button>';}).join('')+'</div></nav>';
+  var ix=0;t.forEach(function(x,i){if(x[0]===ui.tab)ix=i;});
+  var from=lastTabIx===null?ix:lastTabIx;lastTabIx=ix;
+  return '<nav class="tabs" aria-label="Sections"><div><span class="tabpill" data-from="'+from+'" data-to="'+ix+'" style="transform:translateX(calc('+(from*100)+'% + '+(from*6)+'px))"></span>'+t.map(function(x){return '<button class="tab" data-act="tab" data-tab="'+x[0]+'"'+(ui.tab===x[0]?' aria-current="page"':'')+'>'+x[1]+'</button>';}).join('')+'</div></nav>';
 }
-function loadingView(){return '<section class="card empty"><h2>Loading</h2><p class="hint">Getting your squad and results.</p></section>';}
+function loadingView(){return '<div class="sk" role="status" aria-label="Loading"><i class="b"></i><i></i><i class="s"></i><i class="b"></i><i></i></div>';}
 function emptyMatchView(){
   return '<section class="card empty"><h2>No match yet</h2><p>Add your squad, then create the first match.</p><div class="row" style="width:100%"><button class="btn" data-act="tab" data-tab="squad">Add squad</button><button class="btn primary" data-act="newMatch">New match</button></div></section>';
 }
@@ -658,6 +676,7 @@ function render(){
     [].forEach.call(app.querySelectorAll('[data-field]'),function(n){n.disabled=true;});
   }
   document.documentElement.classList.toggle('lock',!!ui.sheet);
+  var pl=app.querySelector('.tabpill');if(pl){var tg=pl.getAttribute('data-to'),fr=pl.getAttribute('data-from');if(tg!==fr){requestAnimationFrame(function(){requestAnimationFrame(function(){pl.style.transform='translateX(calc('+(tg*100)+'% + '+(tg*6)+'px))';});});}}
   var f=app.querySelector('[data-autofocus]');if(f)f.focus({preventScroll:true});
 }
 function toast(msg){
@@ -753,17 +772,28 @@ function saveMatch(){
   ui.sheet=null;commit();window.scrollTo(0,0);
 }
 
+var holdT=null,holdEl=null,holdDone=0;
+function holdEnd(){clearTimeout(holdT);holdT=null;if(holdEl){holdEl.classList.remove('holding');holdEl=null;}}
+app.addEventListener('pointerdown',function(e){
+  var el=e.target.closest('[data-confirm]');if(!el||!S)return;
+  holdEnd();holdEl=el;el.classList.add('hold');void el.offsetWidth;el.classList.add('holding');
+  holdT=setTimeout(function(){var h=holdEl;holdEnd();if(!h||!h.isConnected)return;holdDone=Date.now();h.setAttribute('data-sure','1');try{if(navigator.vibrate)navigator.vibrate(30);}catch(err){}h.click();},700);
+});
+['pointerup','pointercancel','pointerleave','contextmenu'].forEach(function(n){app.addEventListener(n,holdEnd);});
 app.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el||!S)return;
   var act=el.getAttribute('data-act');
   if(act==='backdrop'){if(e.target===el){ui.sheet=null;render();}return;}
   if(REMOTE&&!ADMIN&&['team','tab','close','pick','openMatch','adminBtn','doLogin','notify','alertsOff','toggleFix','install','noInstall','player'].indexOf(act)<0)return;
   if(el.hasAttribute('data-confirm')&&el.getAttribute('data-sure')!=='1'){
+    if(e.detail>0){if(Date.now()-holdDone>1000)flash('Press and hold to confirm');return;}
     el.setAttribute('data-sure','1');el.setAttribute('data-label',el.textContent);
-    el.textContent=el.classList.contains('x')?'Sure?':'Tap again to confirm';
+    el.textContent=el.classList.contains('x')?'Sure?':'Press Enter again to confirm';
     setTimeout(function(){if(el.isConnected){el.removeAttribute('data-sure');el.textContent=el.getAttribute('data-label');}},3000);
     return;
   }
+  if(el.hasAttribute('data-confirm'))el.removeAttribute('data-sure');
+  if(act==='saveMatch'||act==='shareOpen'){el.classList.remove('prog');void el.offsetWidth;el.classList.add('prog');}
   var m=curMatch();
   switch(act){
     case 'team':ui.team=el.getAttribute('data-t');ui.mid=null;ui.sheet=null;try{localStorage.setItem(LS+'-team',ui.team);}catch(err){}render();window.scrollTo(0,0);break;
@@ -780,7 +810,7 @@ app.addEventListener('click',function(e){
     case 'openMatch':ui.mid=el.getAttribute('data-mid');ui.tab='match';ui.sheet=null;render();window.scrollTo(0,0);break;
     case 'newMatch':ui.sheet={type:'match',id:null};render();break;
     case 'editMatch':ui.sheet={type:'match',id:m.id};render();break;
-    case 'saveMatch':saveMatch();break;
+    case 'saveMatch':setTimeout(saveMatch,320);break;
     case 'delMatch':S.matches=S.matches.filter(function(x){return x.id!==m.id;});ui.mid=null;ui.sheet=null;commit();break;
     case 'openUs':ui.sheet={type:'goalUs',min:clockMin(m)};render();break;
     case 'openThem':ui.sheet={type:'goalThem',min:clockMin(m)};render();break;
