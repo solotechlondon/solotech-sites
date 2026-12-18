@@ -558,7 +558,7 @@ function matchView(){
   tl+='<button class="btn" data-act="quick">Quick edit</button><button class="btn" data-act="editMatch">Edit match</button>';
   if(isLive)tl+='<button class="btn danger" data-act="status" data-confirm>End match early</button><button class="btn danger" data-act="resetMatch" data-confirm>Reset to 0</button>';
   if(m.status==='final')tl+='<button class="btn" data-act="status">Reopen match</button>';
-  var toolsH='<section class="card tools"><h2>Match tools</h2><div class="tgrid">'+tl+'</div></section>';
+  var toolsH='<section class="card tools adm"><h2>Match tools</h2><div class="tgrid">'+tl+'</div></section>';
   if(m.goals.length){
     var gs=m.goals.map(function(g,i){return {g:g,i:i};}).sort(function(a,b){var ap=goalPer(m,a.g)||99,bp=goalPer(m,b.g)||99;var am=a.g.min==null?9999:a.g.min,bm=b.g.min==null?9999:b.g.min;return ap-bp||am-bm||a.i-b.i;});
     var tg=teamOf(m),gh='',lastP=null;
