@@ -408,6 +408,19 @@ body{font-size:15px;line-height:1.4;padding-inline:12px}
 .gbanner.ft{font-size:34px;background:#0f1411;letter-spacing:.08em;border:2px solid #F2C14E;color:#F2C14E}
 }
 #app .who-list li{padding:5px 0;gap:10px;min-height:0}#app .who-list .shirt{min-width:38px;height:34px;font-size:17px;border-radius:9px}#app .who-list li{font-size:14px}
+
+/* weather */
+.wx:empty,.wx:not(.has){display:none}
+#app .wx.big{display:none;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:linear-gradient(120deg,#E6EEF6,#F4F7FA);color:#24323f}
+#app .wx.big.has{display:flex}
+#app .wx.big .wxi{font-size:34px;line-height:1}
+#app .wx.big .wxt{display:flex;flex-direction:column;min-width:0}
+#app .wx.big .wxt b{font-size:16px}
+#app .wx.big .wxt span{font-size:12px;opacity:.8;overflow-wrap:anywhere}
+#app .wx.chip.has{display:inline-flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;background:var(--surface2);border-radius:99px;padding:3px 10px}
+#app .wx.chip i,#app .wx.tiny i{font-style:normal;color:#2F6DA3;font-weight:600}
+#app .wx.tiny.has{display:inline-block;font-size:12px;color:var(--muted);margin-top:2px}
+@media (prefers-reduced-motion: no-preference){#app .wx.big .wxi{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(4deg)}}}
 </style>
 <div id="app"></div>
 <script>window.CFG={url:"https://mncmuaygjgcdjpooojgp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uY211YXlnamdjZGpwb29vamdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODk5NTEsImV4cCI6MjEwODI2NTk1MX0.yrO_fN8BsfakIdOHKK-tgvUSsOSbSPjr33fwe3Tzoi8",vapid:"BFSIN5EDWAJ_23cVhilpU_vLFlrK0j9mmnussYjTT_a3wjd_113otOIp8cyUHU5WAIEUYpOl6-09u1Nqio5fgkI"};</script>
@@ -630,6 +643,7 @@ function buildKickoff(m){
   var t=teamOf(m);
   var L=['\u26BD KICK OFF'+(m.comp?' ('+m.comp+')':''),t.name+' v '+m.opp,fmtDate(m.date)+(m.ko?', KO '+fmtTime(m.ko):'')];
   if(m.venue)L.push(m.venue);
+  var wc=WX[wxKey(m)];if(wc&&wc.v){var ww=WXTXT[wc.v.code]||WXTXT[3];L.push(ww[0]+' '+wc.v.temp+'\u00B0C, '+ww[1].toLowerCase()+', rain '+wc.v.rain+'%, wind '+wc.v.wind+' mph');}
   var sq=sortedPlayers(S.players.filter(function(p){return m.squad.indexOf(p.id)>-1;}));
   if(sq.length){L.push('','Squad');sq.forEach(function(p){L.push((p.num?p.num+'. ':'')+p.name+(p.gk?' (GK)':''));});}
   L.push('',followLine(),'','Up the Chesh!');
@@ -671,10 +685,11 @@ function matchView(){
   var h='';
   var isLive=m.status==='live',live=(isLive&&!ui.showFix),opp=esc(m.opp);
   function scoreHtml(){return '<div class="lv-score"><div class="side"><div class="tname">Chesham</div><div class="score">'+m.us+'</div><button class="mini" data-act="adj" data-t="us" aria-label="Take one off Chesham score">-1</button></div><div class="sep"></div><div class="side"><div class="tname">'+opp+'</div><div class="score">'+m.them+'</div><button class="mini" data-act="adj" data-t="them" aria-label="Take one off '+opp+' score">-1</button></div></div>';}
-  if(live)h+='<div class="subbar"><span class="pill live">LIVE</span><span class="subc">'+esc(m.comp||'')+'</span><button class="btn ghost sm" data-act="toggleFix">Details</button></div>';
+  if(live)h+='<div class="subbar"><span class="pill live">LIVE</span><span class="subc">'+esc(m.comp||'')+'</span><span class="wx chip" data-c="1" data-mid="'+m.id+'" title="Forecast"></span><button class="btn ghost sm" data-act="toggleFix">Details</button></div>';
   else{
     if(isLive)h+='<div class="subbar"><button class="btn ghost sm" data-act="toggleFix">Back to live</button></div>';
     h+='<section class="card fixture"><div class="fix-top"><h2>'+esc(m.comp||'Fixture')+'</h2>'+statusPill(m)+'</div><div class="vs">vs '+opp+'</div><div class="date">'+esc(fmtDate(m.date))+'</div>';
+    h+='<div class="wx big" data-mid="'+m.id+'" aria-live="polite"></div>';
     h+='<dl class="facts"><div><dt>Meet</dt><dd>'+esc(fmtTime(m.meet))+'</dd></div><div><dt>Kick off</dt><dd>'+esc(fmtTime(m.ko))+'</dd></div></dl>';
     if(m.venue)h+='<p class="venue"><b>Venue</b>'+esc(m.venue)+'</p>';
     if(m.venue)h+='<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Directions</a>';
@@ -775,7 +790,7 @@ function resultsView(){
     var named=m.goals.filter(function(g){return g.team==='us'&&g.scorer;}).length;
     var miss=m.status==='final'?Math.max(0,m.us-named):0;
     var flag=(ADMIN&&miss)?'<br><span class="pill" style="background:var(--claret);color:var(--on-claret)">Assign scorers ('+miss+')</span>':'';
-    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span>'+flag+'</span><span class="r">'+score+statusPill(m)+'</span></button>';
+    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span>'+flag+(m.status==='upcoming'?'<br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>':'')+'</span><span class="r">'+score+statusPill(m)+'</span></button>';
   }).join('')+'</div></section>';
   var tally={};
   tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
@@ -962,6 +977,53 @@ app.addEventListener('pointerdown',function(e){
   sp.style.cssText='width:'+d+'px;height:'+d+'px;left:'+(e.clientX-r.left-d/2)+'px;top:'+(e.clientY-r.top-d/2)+'px';
   t.appendChild(sp);setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},650);
 },{passive:true});
+
+var WX={};
+var WXPLACES=[[/thame/i,51.7461,-0.9786,'Thame'],[/chiltern hills|chesham|the meadow/i,51.7050,-0.6110,'Chesham']];
+var WXTXT={0:['\u2600\uFE0F','Clear'],1:['\uD83C\uDF24\uFE0F','Mostly clear'],2:['\u26C5','Part cloud'],3:['\u2601\uFE0F','Cloudy'],45:['\uD83C\uDF2B\uFE0F','Fog'],48:['\uD83C\uDF2B\uFE0F','Fog'],51:['\uD83C\uDF26\uFE0F','Drizzle'],53:['\uD83C\uDF26\uFE0F','Drizzle'],55:['\uD83C\uDF26\uFE0F','Drizzle'],56:['\uD83C\uDF27\uFE0F','Freezing drizzle'],57:['\uD83C\uDF27\uFE0F','Freezing drizzle'],61:['\uD83C\uDF27\uFE0F','Light rain'],63:['\uD83C\uDF27\uFE0F','Rain'],65:['\uD83C\uDF27\uFE0F','Heavy rain'],66:['\uD83C\uDF27\uFE0F','Freezing rain'],67:['\uD83C\uDF27\uFE0F','Freezing rain'],71:['\u2744\uFE0F','Light snow'],73:['\u2744\uFE0F','Snow'],75:['\u2744\uFE0F','Heavy snow'],77:['\u2744\uFE0F','Snow grains'],80:['\uD83C\uDF26\uFE0F','Showers'],81:['\uD83C\uDF27\uFE0F','Showers'],82:['\uD83C\uDF27\uFE0F','Heavy showers'],85:['\u2744\uFE0F','Snow showers'],86:['\u2744\uFE0F','Snow showers'],95:['\u26C8\uFE0F','Thunderstorm'],96:['\u26C8\uFE0F','Thunderstorm'],99:['\u26C8\uFE0F','Thunderstorm']};
+function wxHour(m){var t=m.ko||m.meet||'12:00',h=parseInt(String(t).slice(0,2),10);if(isNaN(h))h=12;if(!m.ko&&m.meet)h=Math.min(22,h+1);return Math.max(0,Math.min(21,h));}
+function wxKey(m){return m.id+'|'+m.date+'|'+wxHour(m)+'|'+(m.venue||'')+'|'+m.teamId;}
+function wxDays(m){var d=new Date(m.date+'T12:00:00'),n=new Date();n.setHours(12,0,0,0);return Math.round((d-n)/864e5);}
+function wxCoords(m){
+  var v=m.venue||'';
+  for(var i=0;i<WXPLACES.length;i++){if(WXPLACES[i][0].test(v))return Promise.resolve({lat:WXPLACES[i][1],lon:WXPLACES[i][2],place:WXPLACES[i][3]});}
+  var pc=v.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}/i);
+  var def=m.teamId==='t2'?WXPLACES[1]:WXPLACES[0],fb={lat:def[1],lon:def[2],place:'near '+def[3]};
+  if(!pc)return Promise.resolve(fb);
+  return fetch('https://api.postcodes.io/postcodes/'+encodeURIComponent(pc[0].replace(/\s+/g,'')))
+    .then(function(r){return r.json();}).then(function(j){var x=j&&j.result;return x?{lat:x.latitude,lon:x.longitude,place:x.admin_ward||x.admin_district||pc[0]}:fb;}).catch(function(){return fb;});
+}
+function wxLoad(m){
+  var k=wxKey(m),c=WX[k];
+  if(c&&(c==='loading'||(c.t&&Date.now()-c.t<18e5)||(c.err&&Date.now()-c.err<3e5)))return;
+  var dd=wxDays(m);if(isNaN(dd)||dd<0||dd>15)return;
+  WX[k]=c&&c.v?c:'loading';
+  wxCoords(m).then(function(pl){
+    var h=wxHour(m);
+    return fetch('https://api.open-meteo.com/v1/forecast?latitude='+pl.lat+'&longitude='+pl.lon+'&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&wind_speed_unit=mph&start_date='+m.date+'&end_date='+m.date+'&timezone=Europe%2FLondon')
+    .then(function(r){return r.json();}).then(function(j){
+      var H=j.hourly,t=0,n=0,rain=0,wind=0,code=0;
+      for(var i=h;i<=Math.min(23,h+2);i++){if(H.temperature_2m[i]==null)continue;t+=H.temperature_2m[i];n++;rain=Math.max(rain,H.precipitation_probability[i]||0);wind=Math.max(wind,H.wind_speed_10m[i]||0);code=Math.max(code,H.weather_code[i]||0);}
+      if(!n)throw 0;
+      WX[k]={t:Date.now(),v:{temp:Math.round(t/n),rain:Math.round(rain),wind:Math.round(wind),code:code,place:pl.place,hour:h}};wxFill();
+    });
+  }).catch(function(){WX[k]={err:Date.now()};});
+}
+function wxHtml(v,compact){
+  var w=WXTXT[v.code]||WXTXT[3];
+  if(compact)return '<b>'+w[0]+'</b> '+v.temp+'\u00B0 <i>'+v.rain+'%</i>';
+  return '<span class="wxi">'+w[0]+'</span><span class="wxt"><b>'+v.temp+'\u00B0C \u00B7 '+w[1]+'</b><span>Rain '+v.rain+'% \u00B7 wind '+v.wind+' mph \u00B7 '+esc(v.place)+' at '+(v.hour<10?'0':'')+v.hour+':00</span></span>';
+}
+function wxFill(){
+  if(!S||!app)return;
+  [].forEach.call(app.querySelectorAll('.wx[data-mid]'),function(el){
+    var m=byId(S.matches,el.getAttribute('data-mid'));if(!m||m.status==='final'&&wxDays(m)<0){el.innerHTML='';return;}
+    var c=WX[wxKey(m)];
+    if(c&&c.v){var h=wxHtml(c.v,el.hasAttribute('data-c'));if(el.getAttribute('data-h')!==h){el.innerHTML=h;el.setAttribute('data-h',h);}el.classList.add('has');}
+    else{el.classList.remove('has');}
+    wxLoad(m);
+  });
+}
 function focusLive(){var m=S?curMatch():null;return !!(S&&ui.tab==='match'&&m&&m.status==='live'&&!ui.showFix);}
 function render(){
   var body=S===null?loadingView():ui.tab==='match'?matchView():ui.tab==='squad'?squadView():resultsView();
@@ -973,6 +1035,7 @@ function render(){
   document.documentElement.classList.toggle('lock',!!ui.sheet);
   var pl=app.querySelector('.tabpill');if(pl){var tg=pl.getAttribute('data-to'),fr=pl.getAttribute('data-from');if(tg!==fr){requestAnimationFrame(function(){requestAnimationFrame(function(){pl.style.transform='translateX(calc('+(tg*100)+'% + '+(tg*6)+'px))';});});}}
   try{fx();}catch(err){}
+  try{wxFill();}catch(err){}
   var f=app.querySelector('[data-autofocus]');if(f)f.focus({preventScroll:true});
 }
 function toast(msg){
