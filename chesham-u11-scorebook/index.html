@@ -624,8 +624,8 @@ function buildMsg(m){
   var L=['⚽ '+(fin?'FULL TIME':'LIVE')+(m.comp?' ('+m.comp+')':''),t.name+' '+m.us+' - '+m.them+' '+m.opp,fmtDate(m.date)+(m.venue?', '+m.venue.split(',')[0]:''),''];
   if(t.n===4&&upTo>=3)L.push('Half time: '+htScore(m,2),'');
   if(m.goals.length||upTo>1){L=L.concat(periodLines(m,upTo));}
-  L.push(followLine(),'');
-  L.push(fin?(r==='W'?'Great win, boys! Up the Chesh!':r==='D'?'Honours even. Up the Chesh!':'Tough one, heads up boys. Up the Chesh!'):'Up the Chesh!');
+  L.push(followLine());
+  if(fin){var sm=(m.sum||'').trim();if(sm)L.push('',sm);}else L.push('','Up the Chesh!');
   return L.join('\n');
 }
 function saveWA(){save();}
@@ -884,6 +884,9 @@ function sheetHtml(){
     h+='<button class="btn primary big" data-act="saveMatch">'+(ed?'Save match':'Add game')+'</button>'+(ed?'<button class="btn danger" data-act="delMatch" data-confirm>Delete match</button>':'');
   } else if(s.type==='login'){
     h='<div class="sheet-top"><h3>Admin login</h3>'+close+'</div><label class="lab">Password<input class="field" id="lPw" type="password" autocomplete="current-password" data-autofocus></label><div id="lErr" class="err" hidden>Wrong password.</div><button class="btn primary big" data-act="doLogin">Log in</button>';
+  } else if(s.type==='summary'){
+    var sm0=byId(S.matches,s.mid)||m;
+    h='<div class="sheet-top"><h3>Full time</h3>'+close+'</div><p class="hint"><b>'+esc(teamOf(sm0).name)+' '+sm0.us+' - '+sm0.them+' '+esc(sm0.opp)+'</b></p><label class="lab">Your summary<textarea class="field" id="smText" rows="5" data-autofocus placeholder="Write a few words for the parents (optional)">'+esc(sm0.sum||'')+'</textarea></label><p class="hint">Goes under the score and goals. Leave blank for no closing line.</p><button class="btn primary big wide" data-act="summaryPost">Post full time</button><button class="btn ghost wide" data-act="close">Not now</button>';
   } else if(s.type==='share'){
     var mode=s.mode||(m.status==='final'?'full':'quick');
     var msg=mode==='quick'?buildQuick(m):buildMsg(m);
@@ -1294,6 +1297,7 @@ app.addEventListener('click',function(e){
     case 'addThemTyped':addThem($('#gNum').value);break;
     case 'delGoal':var gid=el.getAttribute('data-gid');var g=byId(m.goals,gid);if(g){m.goals=m.goals.filter(function(x){return x!==g;});m[g.team]=Math.max(0,m[g.team]-1);}commit();break;
     case 'adj':adjust(el.getAttribute('data-t'));break;
+    case 'summaryPost':var smEl=$('#smText');m.sum=smEl?smEl.value.trim():'';ui.sheet=null;commit();postWA(buildMsg(m),m,'ft');pushNotify('Full time: '+teamOf(m).name+' '+m.us+' - '+m.them+' '+m.opp,m.sum||'Full time',m);break;
     case 'status':
       var was=m.status;
       if(was==='upcoming'){m.status='live';m.clock={run:true,at:Date.now(),el:0,p:1,brk:false};}
@@ -1301,9 +1305,9 @@ app.addEventListener('click',function(e){
       else{m.status='live';}
       commit();
       if(was==='upcoming'){postWA(buildKickoff(m),m,'kick');pushNotify('Kick off: '+teamOf(m).name,'v '+m.opp+(m.ko?', KO '+fmtTime(m.ko):''),m);}
-      else if(was==='live'){postWA(buildMsg(m),m,'ft');pushNotify('Full time: '+teamOf(m).name+' '+m.us+' - '+m.them+' '+m.opp,({W:'We won!',D:'A draw.',L:'Tough one.'})[result(m)],m);}
+      else if(was==='live'){ui.sheet={type:'summary',mid:m.id};render();}
       break;
-    case 'resetMatch':m.status='upcoming';m.us=0;m.them=0;m.goals=[];m.clock={run:false,at:0,el:0,p:1,brk:false};commit();break;
+    case 'resetMatch':m.status='upcoming';m.sum='';m.us=0;m.them=0;m.goals=[];m.clock={run:false,at:0,el:0,p:1,brk:false};commit();break;
     case 'endPeriod':stopClock(m);m.clock.brk=true;commit();postWA(buildPeriod(m,false),m,'brk');pushNotify((teamOf(m).unit==='Quarter'?'Break':'Break')+': '+teamOf(m).name+' '+m.us+' - '+m.them+' '+m.opp,'End of '+teamOf(m).unit.toLowerCase()+' '+(m.clock.p||1),m);break;
     case 'nextPeriod':m.clock.p=(m.clock.p||1)+1;m.clock.el=0;m.clock.at=Date.now();m.clock.run=true;m.clock.brk=false;commit();postWA(buildPeriod(m,true),m,'start');break;
     case 'clockToggle':if(m.clock.run){stopClock(m);}else{m.clock.run=true;m.clock.at=Date.now();}commit();break;
