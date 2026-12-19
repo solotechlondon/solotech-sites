@@ -421,6 +421,28 @@ body{font-size:15px;line-height:1.4;padding-inline:12px}
 #app .wx.chip i,#app .wx.tiny i{font-style:normal;color:#2F6DA3;font-weight:600}
 #app .wx.tiny.has{display:inline-block;font-size:12px;color:var(--muted);margin-top:2px}
 @media (prefers-reduced-motion: no-preference){#app .wx.big .wxi{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px) rotate(4deg)}}}
+
+/* lifts */
+.lfc:not(.has){display:none}
+#app .btn .lfc.has{display:inline-block;font-size:12px;font-weight:500;color:var(--muted);margin-left:6px}
+#app .lfc.tiny.has{font-size:12px;color:#2F6D4F;font-weight:600}
+#app .lfh{font:600 11px/1.2 var(--f-body);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+#app .lf{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+#app .lf.o{border-left:4px solid #2F6D4F}#app .lf.r{border-left:4px solid var(--claret)}
+#app .lf.mine{background:var(--surface2)}
+#app .lft{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+#app .lft b{font-size:16px;min-width:0;overflow-wrap:anywhere}
+#app .lft .seat{font-size:13px;font-weight:600;color:#2F6D4F}
+#app .lf.r .seat{color:var(--claret)}
+#app .lfm{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+#app .lfn{font-size:13px;font-style:italic;overflow-wrap:anywhere}
+#app .lfcl{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+#app .lfcl li{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;background:var(--surface2);border-radius:10px;padding:5px 8px}
+#app .lfcl li span{min-width:0;overflow-wrap:anywhere}
+#app .lfx{flex:none;min-height:36px;border:0;background:none;color:var(--claret);font:600 13px var(--f-body);text-decoration:underline}
+#app .lfb{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+#app .lfb .btn{flex:1 1 auto;min-width:0}
+#app .btn.busy{opacity:.6;pointer-events:none}
 </style>
 <div id="app"></div>
 <script>window.CFG={url:"https://mncmuaygjgcdjpooojgp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uY211YXlnamdjZGpwb29vamdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODk5NTEsImV4cCI6MjEwODI2NTk1MX0.yrO_fN8BsfakIdOHKK-tgvUSsOSbSPjr33fwe3Tzoi8",vapid:"BFSIN5EDWAJ_23cVhilpU_vLFlrK0j9mmnussYjTT_a3wjd_113otOIp8cyUHU5WAIEUYpOl6-09u1Nqio5fgkI"};</script>
@@ -692,6 +714,7 @@ function matchView(){
     h+='<div class="wx big" data-mid="'+m.id+'" aria-live="polite"></div>';
     h+='<dl class="facts"><div><dt>Meet</dt><dd>'+esc(fmtTime(m.meet))+'</dd></div><div><dt>Kick off</dt><dd>'+esc(fmtTime(m.ko))+'</dd></div></dl>';
     if(m.venue)h+='<p class="venue"><b>Venue</b>'+esc(m.venue)+'</p>';
+    if(REMOTE&&m.status==='upcoming')h+='<button class="btn" data-act="lifts" data-mid="'+m.id+'">\uD83D\uDE97 Lifts <span class="lfc" data-mid="'+m.id+'"></span></button>';
     if(m.venue)h+='<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Directions</a>';
     h+='</section>';
   }
@@ -790,7 +813,7 @@ function resultsView(){
     var named=m.goals.filter(function(g){return g.team==='us'&&g.scorer;}).length;
     var miss=m.status==='final'?Math.max(0,m.us-named):0;
     var flag=(ADMIN&&miss)?'<br><span class="pill" style="background:var(--claret);color:var(--on-claret)">Assign scorers ('+miss+')</span>':'';
-    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span>'+flag+(m.status==='upcoming'?'<br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>':'')+'</span><span class="r">'+score+statusPill(m)+'</span></button>';
+    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span>'+flag+(m.status==='upcoming'?'<br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>'+(REMOTE?'<br><span class="lfc tiny" data-mid="'+m.id+'"></span>':''):'')+'</span><span class="r">'+score+statusPill(m)+'</span></button>';
   }).join('')+'</div></section>';
   var tally={};
   tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
@@ -875,6 +898,8 @@ function sheetHtml(){
   } else if(s.type==='install'){
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
     h='<div class="sheet-top"><h3>Add to Home Screen</h3>'+close+'</div>'+(ios?'<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>':'<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>3 dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>');
+  } else if(s.type==='lifts'||s.type==='liftForm'){
+    h=lfSheet(s,close);
   } else if(s.type==='welcome'){
     var iosW=/iphone|ipad|ipod/i.test(navigator.userAgent);
     if(isStandalone()){
@@ -1024,6 +1049,55 @@ function wxFill(){
     wxLoad(m);
   });
 }
+
+var LF={list:{},sig:{},counts:{}};
+function lfDev(){var k=LS+'-dev',v=null;try{v=localStorage.getItem(k);if(!v){v=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(String(Date.now())+Math.random().toString(36).slice(2));localStorage.setItem(k,v);}}catch(e){}return v||'anon';}
+function lfName(){try{return localStorage.getItem(LS+'-lname')||'';}catch(e){return '';}}
+function lfEndpoint(){try{if(!pushOk())return Promise.resolve('');var q=navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription();}).then(function(x){return x?x.endpoint:'';}).catch(function(){return '';});return Promise.race([q,new Promise(function(r){setTimeout(function(){r('');},1500);})]);}catch(e){return Promise.resolve('');}}
+function lfCounts(){if(!REMOTE||!S)return;rpc('lift_counts',{}).then(function(c){LF.counts=c||{};lfFill();}).catch(function(){});}
+function lfFill(){if(!app)return;[].forEach.call(app.querySelectorAll('.lfc[data-mid]'),function(el){var c=LF.counts[el.getAttribute('data-mid')],txt='';if(c){var p=[];if(c.offers)p.push(c.offers+(c.offers>1?' offers':' offer')+' ('+c.left+' seat'+(c.left===1?'':'s')+' left)');if(c.requests)p.push(c.requests+(c.requests>1?' requests':' request'));txt=p.join(' \u00B7 ');}el.textContent=txt;el.classList.toggle('has',!!txt);});}
+function lfFetch(mid,force){rpc('lift_list',{p_match:mid,p_device:lfDev()}).then(function(l){l=l||[];var sg=JSON.stringify(l);var ch=LF.sig[mid]!==sg;LF.list[mid]=l;LF.sig[mid]=sg;if((ch||force)&&ui.sheet&&ui.sheet.type==='lifts'&&ui.sheet.mid===mid)render();}).catch(function(){});}
+setInterval(function(){try{if(ui.sheet&&ui.sheet.type==='lifts')lfFetch(ui.sheet.mid);}catch(e){}},10000);
+setInterval(function(){try{lfCounts();}catch(e){}},60000);
+var LFDIR={to:'To the game',from:'Home from the game',both:'There and back'};
+function lfCard(o,mid){
+  var h='<div class="lf '+(o.kind==='offer'?'o':'r')+(o.mine?' mine':'')+'"><div class="lft"><b>'+esc(o.name)+(o.mine?' (you)':'')+'</b><span class="seat">'+(o.kind==='offer'?(o.left>0?o.left+' of '+o.seats+' seat'+(o.seats===1?'':'s')+' free':'Full'):'Needs '+o.seats+' seat'+(o.seats===1?'':'s'))+'</span></div>';
+  h+='<div class="lfm">'+esc(LFDIR[o.dir]||'')+' \u00B7 '+esc(o.area)+'</div>';
+  if(o.note)h+='<div class="lfn">'+esc(o.note)+'</div>';
+  if(o.kind==='offer'&&o.claims&&o.claims.length){h+='<ul class="lfcl">'+o.claims.map(function(c){return '<li><span>'+esc(c.name)+(c.mine?' (you)':'')+' \u00B7 '+c.seats+' seat'+(c.seats===1?'':'s')+(c.pickup?' \u00B7 pickup '+esc(c.pickup):'')+'</span>'+(c.mine?'<button class="lfx" data-act="liftDel" data-k="claim" data-id="'+c.id+'" data-confirm aria-label="Cancel my seats">Cancel</button>':'')+'</li>';}).join('')+'</ul>';}
+  h+='<div class="lfb">';
+  if(o.kind==='offer'&&!o.mine&&o.left>0)h+='<button class="btn primary sm" data-act="liftClaim" data-id="'+o.id+'">Take seats</button>';
+  if(o.kind==='request'&&!o.mine)h+='<button class="btn sm" data-act="liftNew" data-kind="offer">I can give a lift</button>';
+  if(o.mine)h+='<button class="btn danger sm" data-act="liftDel" data-k="lift" data-id="'+o.id+'" data-confirm>Cancel '+(o.kind==='offer'?'offer':'request')+'</button>';
+  return h+'</div></div>';
+}
+function lfSheet(s,close){
+  var h='',m=byId(S.matches,s.mid);
+  var ctx=m?'vs '+esc(m.opp)+', '+esc(shortDate(m.date))+(m.venue?' at '+esc(m.venue):''):'';
+  if(s.type==='lifts'){
+    var ll=LF.list[s.mid];
+    h='<div class="sheet-top"><h3>Lifts</h3>'+close+'</div><p class="hint">'+ctx+'</p><div class="tgrid"><button class="btn primary" data-act="liftNew" data-kind="offer">Offer a lift</button><button class="btn" data-act="liftNew" data-kind="request">Ask for a lift</button></div>';
+    if(!ll)h+='<p class="hint">Loading lifts...</p>';
+    else{
+      var of=ll.filter(function(x){return x.kind==='offer';}),rq=ll.filter(function(x){return x.kind==='request';});
+      h+='<h4 class="lfh">Offers ('+of.length+')</h4>'+(of.length?of.map(function(o){return lfCard(o,s.mid);}).join(''):'<p class="hint">No offers yet.</p>');
+      h+='<h4 class="lfh">Requests ('+rq.length+')</h4>'+(rq.length?rq.map(function(o){return lfCard(o,s.mid);}).join(''):'<p class="hint">No requests.</p>');
+    }
+    h+='<p class="hint">Use an area or meeting spot, not a home address. Anyone with the app link can see lifts.</p>';
+  }else{
+    var k=s.kind,title=k==='offer'?'Offer a lift':k==='request'?'Ask for a lift':'Take seats';
+    var maxS=k==='claim'?Math.max(1,s.left||1):6,opts='';for(var i=1;i<=maxS;i++)opts+='<option value="'+i+'">'+i+'</option>';
+    h='<div class="sheet-top"><h3>'+title+'</h3>'+close+'</div><p class="hint">'+(k==='claim'?'Lift from '+esc(s.owner||'')+' ('+esc(s.area||'')+'). ':'')+ctx+'</p>';
+    h+='<label class="lab">Your name<input class="field" id="lfName" value="'+esc(lfName())+'" maxlength="30" placeholder="First name" autocapitalize="words"></label>';
+    h+='<label class="lab">'+(k==='offer'?'Spare seats':k==='request'?'Seats needed':'Seats you need')+'<select class="field" id="lfSeats">'+opts+'</select></label>';
+    if(k!=='claim')h+='<label class="lab">When<select class="field" id="lfDir"><option value="both">There and back</option><option value="to">To the game</option><option value="from">Home from the game</option></select></label>';
+    h+='<label class="lab">'+(k==='offer'?'Leaving from (area or meeting spot)':k==='request'?'Pickup location (area or meeting spot)':'Your pickup location')+'<input class="field" id="lfArea" maxlength="80" placeholder="e.g. Chesham station car park"></label>';
+    if(k!=='claim')h+='<label class="lab">Note (optional)<input class="field" id="lfNote" maxlength="140" placeholder="e.g. Leaving 11:15, back by 3"></label>';
+    h+='<p class="hint">'+(k==='request'?'This sends an alert to the group.':k==='offer'?'Offers do not alert the group. You get an alert if someone takes seats.':'The driver gets an alert.')+' Use an area or meeting spot, not a home address.</p>';
+    h+='<button class="btn primary big wide" data-act="liftSubmit">'+(k==='request'?'Send request':k==='offer'?'Post offer':'Take seats')+'</button><button class="btn ghost wide" data-act="lifts" data-mid="'+s.mid+'">Back to lifts</button>';
+  }
+  return h;
+}
 function focusLive(){var m=S?curMatch():null;return !!(S&&ui.tab==='match'&&m&&m.status==='live'&&!ui.showFix);}
 function render(){
   var body=S===null?loadingView():ui.tab==='match'?matchView():ui.tab==='squad'?squadView():resultsView();
@@ -1036,6 +1110,7 @@ function render(){
   var pl=app.querySelector('.tabpill');if(pl){var tg=pl.getAttribute('data-to'),fr=pl.getAttribute('data-from');if(tg!==fr){requestAnimationFrame(function(){requestAnimationFrame(function(){pl.style.transform='translateX(calc('+(tg*100)+'% + '+(tg*6)+'px))';});});}}
   try{fx();}catch(err){}
   try{wxFill();}catch(err){}
+  try{lfFill();}catch(err){}
   var f=app.querySelector('[data-autofocus]');if(f)f.focus({preventScroll:true});
 }
 function toast(msg){
@@ -1143,7 +1218,7 @@ app.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');if(!el||!S)return;
   var act=el.getAttribute('data-act');
   if(act==='backdrop'){if(e.target===el){ui.sheet=null;render();}return;}
-  if(REMOTE&&!ADMIN&&['team','tab','close','pick','openMatch','adminBtn','doLogin','notify','alertsOff','toggleFix','install','noInstall','player','welGo','welSkip','acc'].indexOf(act)<0)return;
+  if(REMOTE&&!ADMIN&&['team','tab','close','pick','openMatch','adminBtn','doLogin','notify','alertsOff','toggleFix','install','noInstall','player','welGo','welSkip','acc','lifts','liftNew','liftClaim','liftDel','liftSubmit'].indexOf(act)<0)return;
   if(el.hasAttribute('data-confirm')&&el.getAttribute('data-sure')!=='1'){
     if(e.detail>0){if(Date.now()-holdDone>1000)flash('Press and hold to confirm');return;}
     el.setAttribute('data-sure','1');el.setAttribute('data-label',el.textContent);
@@ -1183,6 +1258,28 @@ app.addEventListener('click',function(e){
     case 'welSkip':try{localStorage.setItem(LS+'-welcomed','1');}catch(e){}ui.sheet=null;render();break;
     case 'welGo':var wt=[].map.call(app.querySelectorAll('input[name=welTeam]:checked'),function(x){return x.value;});if(!wt.length){flash('Tick a team first');break;}setAlertTeams(wt);try{localStorage.setItem(LS+'-welcomed','1');}catch(e){}ui.sheet=null;render();if(!PUSH.on)togglePush();else syncSub();break;
     case 'acc':{var ak=el.getAttribute('data-k');ui.acc=ui.acc||{};ui.acc[ak]=!ui.acc[ak];var sec=el.closest('.acc');if(sec){sec.classList.toggle('open',!!ui.acc[ak]);el.setAttribute('aria-expanded',ui.acc[ak]?'true':'false');}break;}
+    case 'lifts':{var lmid=el.getAttribute('data-mid')||(ui.sheet&&ui.sheet.mid);ui.sheet={type:'lifts',mid:lmid};render();lfFetch(lmid,true);break;}
+    case 'liftNew':{ui.sheet={type:'liftForm',kind:el.getAttribute('data-kind'),mid:ui.sheet.mid};render();break;}
+    case 'liftClaim':{var lo=((LF.list[ui.sheet.mid]||[]).filter(function(x){return x.id===el.getAttribute('data-id');})[0])||{};ui.sheet={type:'liftForm',kind:'claim',mid:ui.sheet.mid,lift:lo.id,left:lo.left,owner:lo.name,area:lo.area};render();break;}
+    case 'liftDel':{var dk=el.getAttribute('data-k'),dm=ui.sheet.mid;rpc('lift_cancel',{p_kind:dk,p_id:el.getAttribute('data-id'),p_device:lfDev()}).then(function(){lfFetch(dm,true);lfCounts();}).catch(function(){flash('Could not cancel, try again');});break;}
+    case 'liftSubmit':{
+      var fs=ui.sheet,gv=function(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';};
+      var nm=gv('lfName'),ar=gv('lfArea');
+      if(!nm||!ar){flash(!nm?'Add your name':'Add a location');break;}
+      if(el.classList.contains('busy'))break;el.classList.add('busy');
+      try{localStorage.setItem(LS+'-lname',nm);}catch(e){}
+      var m0=byId(S.matches,fs.mid);
+      lfEndpoint().then(function(ep){
+        var seats=parseInt(gv('lfSeats'),10)||1;
+        if(fs.kind==='claim')return rpc('lift_claim',{p:{lift:fs.lift,name:nm,seats:seats,pickup:ar,device:lfDev(),endpoint:ep}});
+        return rpc('lift_add',{p:{kind:fs.kind,match:fs.mid,team:m0?m0.teamId:null,name:nm,seats:seats,area:ar,dir:gv('lfDir')||'both',note:gv('lfNote'),device:lfDev(),endpoint:ep}});
+      }).then(function(r){
+        var E={gone:'That offer is no longer available',own:'That is your own offer',full:'Not enough seats left',limit:'Too many open lifts for this match',missing:'Please fill in all fields'};
+        if(r&&r.error){flash(E[r.error]||'Could not send');el.classList.remove('busy');if(r.error==='full'||r.error==='gone'){ui.sheet={type:'lifts',mid:fs.mid};render();lfFetch(fs.mid,true);}return;}
+        flash(fs.kind==='request'?'Request sent to the group':fs.kind==='offer'?'Offer posted':'Seats taken, driver alerted');
+        ui.sheet={type:'lifts',mid:fs.mid};render();lfFetch(fs.mid,true);lfCounts();
+      }).catch(function(){flash('Could not send, check your signal');el.classList.remove('busy');});
+      break;}
     case 'toggleMore':ui.more=!ui.more;render();break;
     case 'install':if(DEFER){DEFER.prompt();DEFER.userChoice&&DEFER.userChoice.then(function(){DEFER=null;render();});}else{ui.sheet={type:'install'};render();}break;
     case 'noInstall':try{localStorage.setItem(LS+'-noinstall','1');}catch(e){}render();break;
@@ -1268,7 +1365,7 @@ setTimeout(function(){if(S===null&&!ui.failed){ui.failed=true;failView('The scor
       setS(normalise(d0));ui.failed=false;setStatus('saved');
       var spw=null;try{spw=localStorage.getItem(LS+'-pw');}catch(e){}
       if(spw){try{if((await rpc('check_pw',{pw:spw}))===true){ADMIN=true;PW=spw;}}catch(e){}}
-      render();pushInit();welcomeCheck();
+      render();pushInit();welcomeCheck();lfCounts();
       if(!d0&&ADMIN){save();}
     }catch(e){ui.failed=true;failView('Could not load. '+String(e&&e.message||e));}
     setInterval(poll,5000);
