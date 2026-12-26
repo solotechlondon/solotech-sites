@@ -459,6 +459,163 @@ body{font-size:15px;line-height:1.4;padding-inline:12px}
 #app .lv-score .mini{white-space:nowrap}
 #app::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6;pointer-events:none}
 #app .top{margin-top:8px}
+
+/* ===== v6: two halves. Claret is always Chesham, sky is always the other side ===== */
+:root{--sky:#B9DDF0;--ink:#2B0A13;--us:#7A1F33;--us-deep:#531021;
+  --bg:#FFFFFF;--surface:#FFFFFF;--surface2:#EDF1F4;--fg:#2B0A13;--muted:#5D4A50;--line:#D5DCE1;--soft-claret:#F5E6EA;--focus:#2B0A13;--pill:#2B0A13;--on-pill:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#1A0A0F;--surface:#26131A;--surface2:#321C24;--fg:#F6EEF0;--muted:#C3AEB5;--line:#4B313A;--soft-claret:#45202C;--focus:#B9DDF0;--pill:#B9DDF0;--on-pill:#2B0A13}}
+:root[data-theme="dark"]{--bg:#1A0A0F;--surface:#26131A;--surface2:#321C24;--fg:#F6EEF0;--muted:#C3AEB5;--line:#4B313A;--soft-claret:#45202C;--focus:#B9DDF0;--pill:#B9DDF0;--on-pill:#2B0A13}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+#app .club,#app .club small{text-transform:none;letter-spacing:0}
+#app .club{font-size:20px}
+#app main{gap:14px;padding-block:6px}
+#app .card{border:0;border-radius:0;background:none;padding:6px 0;gap:10px}
+#app .card h2{font:700 26px/1.1 var(--f-display);letter-spacing:0;text-transform:none;color:var(--fg)}
+#app .sheet .card h2{font-size:21px}
+#app .btn{min-height:48px;border-radius:14px;border:2px solid var(--fg);background:none;font-weight:600;font-size:15px}
+#app .btn.primary{background:var(--claret);border-color:var(--claret);color:#fff}
+#app .btn.ghost{border-color:var(--line)}
+#app .btn.sm{min-height:44px}
+#app .btn.big{min-height:56px;font-size:17px;border-radius:16px}
+#app .btn.danger{border-color:var(--loss);color:var(--loss)}
+#app .btn.danger[data-sure="1"]{color:#fff}
+#app .btn:disabled{opacity:.45;cursor:default}
+#app .hint{font-size:14px}
+#app .teams{background:var(--surface2);border-radius:14px;padding:4px;gap:0}
+#app .team{border:0;background:none;border-radius:11px;min-height:44px;align-items:center;justify-content:center;align-content:center;gap:0 6px}
+#app .team b{font:600 15px/1.1 var(--f-body);text-transform:none}
+#app .team span{font-size:12px}
+#app .team[aria-pressed="true"]{background:var(--bg)}
+#app .team[aria-pressed="true"] b{color:var(--fg)}
+#app .tabs{background:var(--bg);border-top:0;box-shadow:none;padding:6px 12px calc(8px + env(safe-area-inset-bottom,0px))}
+#app .tab{min-height:48px;font-size:15px}
+#app .tab[aria-current="page"]{color:var(--on-pill)}
+#app .tabpill{opacity:1;background:var(--pill);border-radius:24px}
+#app .per{font:600 14px/1.3 var(--f-body);letter-spacing:0;text-transform:none;color:var(--muted)}
+#app .goal .min{color:var(--fg)}
+#app .acc{border-top:2px solid var(--line);padding:0}
+#app .acch{padding:0 5px 0 0;min-height:52px;font:700 22px/1.1 var(--f-display);letter-spacing:0;text-transform:none;color:var(--fg)}
+#app .acch em{font-family:var(--f-body);font-size:13px}
+#app .acci{padding:0}#app .acc.open .acci{padding:2px 0 14px}
+#app .lt th{text-transform:none;letter-spacing:0;font-size:13px}
+#app .sheet h3{font-size:28px;text-transform:none}
+#app .lfh{font:700 20px/1.2 var(--f-display);letter-spacing:0;text-transform:none;color:var(--fg)}
+#app .lf.o,#app .lf.r{border-left:1px solid var(--line)}
+#app .shirt{background:var(--sky);color:var(--us)}
+#app .shirt.none{background:var(--surface2);color:var(--muted)}
+#app .tag{letter-spacing:0}
+
+/* scoreboard */
+#app .board.halves{display:block;position:relative;overflow:hidden;background:none;color:inherit;padding:0;border-radius:0;margin-inline:-12px;animation:none}
+#app .halves .lv-score{display:grid;gap:0;align-items:stretch;height:300px}
+#app .halves.live .lv-score{height:calc(100vh - 312px);height:calc(100svh - 312px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));min-height:290px;max-height:600px}
+#app .half{container-type:size;border:0;padding:0;margin:0;font:inherit;display:block;min-width:0;position:relative;overflow:hidden;text-align:center}
+#app button.half{cursor:pointer}
+#app .half.us{background:var(--us);color:#fff}#app .half.them{background:var(--sky);color:var(--ink)}
+#app .half:focus-visible{outline:4px solid currentColor;outline-offset:-8px}
+#app button.half:active{filter:brightness(.92)}
+#app .half .tname{position:absolute;left:8px;right:8px;top:78px;height:auto;max-height:40px;min-height:0;display:block;font:600 16px/20px var(--f-body);letter-spacing:0;text-transform:none;color:inherit;overflow:hidden;padding:0;width:auto}
+#app .half .score{position:absolute;left:0;right:0;top:118px;bottom:84px;display:flex;align-items:center;justify-content:center;font:700 160px/1 var(--f-display);font-size:min(186cqw,calc((100cqh - 202px)*1.2));letter-spacing:-.02em}
+#app .half .score.two{font-size:min(96cqw,calc((100cqh - 202px)*1.2))}
+#app div.half .score{bottom:24px;font-size:min(186cqw,calc((100cqh - 142px)*1.2))}
+#app div.half .score.two{font-size:min(96cqw,calc((100cqh - 142px)*1.2))}
+#app .half .gb{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;height:52px;padding:0 20px 0 15px;border-radius:26px;display:flex;align-items:center;gap:7px;font-weight:700;font-size:17px;white-space:nowrap}
+#app .half.us .gb{background:#fff;color:var(--us)}#app .half.them .gb{background:var(--ink);color:#fff}
+#app .cpill{position:absolute;left:50%;top:14px;transform:translateX(-50%);min-height:50px;max-width:calc(100% - 24px);background:#fff;color:var(--ink);border:0;border-radius:18px;padding:4px 16px;display:flex;align-items:center;gap:10px;white-space:nowrap;font:inherit;animation:none}
+#app .cpill .ctime{font:700 38px/1 var(--f-display);font-variant-numeric:tabular-nums;animation:none}
+#app .cpill .ctime.ft{font-size:27px}
+#app .cpill .cper{font-size:13px;font-weight:500;color:var(--ink);margin:0}
+#app .cpill .chev{flex:none;margin-left:2px}
+#app .halves .score.bump{animation-name:halfbump}
+@keyframes halfbump{0%{transform:translateY(40%);opacity:0}60%{transform:translateY(-4%);opacity:1}100%{transform:none}}
+#app .board.halves.flash,#app .board.halves.run,#app .board.halves.flashT{animation:none}
+.gbanner,.gbanner.ft{background:#2B0A13;color:#fff;border:0;letter-spacing:0;font-weight:700}
+
+/* timeline: Chesham above the line, the other side below */
+#app .tline{position:relative;height:62px;margin-top:-6px}
+#app .segs{position:absolute;left:0;right:0;top:27px;display:flex;gap:4px}
+#app .seg{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+#app .seg i{display:block;height:100%;background:var(--fg)}
+#app .tk{position:absolute;transform:translateX(-50%);min-width:24px;height:22px;box-sizing:border-box;padding:0 5px;border-radius:6px;font:700 17px/22px var(--f-display);text-align:center}
+#app .tk.us{bottom:38px;background:var(--us);color:#fff}#app .tk.them{top:38px;background:var(--sky);color:var(--ink)}
+#app .ctl{display:flex;gap:8px}
+#app .ctl .btn{flex:1 1 0;min-width:0;padding-inline:4px;font-size:14px}
+#app .ctl .btn.grow{flex-grow:2;font-size:16px}
+#app .subbar .subc{font-size:14px}
+
+/* fixture */
+#app .fixture .vs{font-size:44px;line-height:.98;text-transform:none}
+#app .fixture h2{font:600 15px/1.3 var(--f-body);color:var(--muted)}
+#app .fixture .date{font-size:16px;color:var(--fg)}
+#app .facts{gap:0;margin-inline:-12px}
+#app .facts div{border-radius:0;padding:14px 16px 16px;background:var(--us);color:#fff}
+#app .facts div+div{background:var(--sky);color:var(--ink)}
+#app .facts dt{color:inherit;font-size:15px;font-weight:600;letter-spacing:0;text-transform:none}
+#app .facts dd{font-size:46px;line-height:1}
+#app .venue b{text-transform:none;letter-spacing:0;font-size:14px}
+#app .wx.big{background:var(--surface2);color:var(--fg)}
+#app .wx.chip i,#app .wx.tiny i{color:inherit}
+
+/* season */
+#app .season{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:6px}
+#app .season h2{margin:0;font:700 40px/.98 var(--f-display);text-wrap:balance}
+#app .season p{flex:none;text-align:right;font-size:15px}
+#app .rsplit{display:flex;flex-direction:column;gap:5px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+#app .rl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
+#app .rl b{font-weight:600;min-width:0;overflow-wrap:anywhere}#app .rl>span{flex:none;color:var(--muted)}#app .rl .pill{color:#fff}
+#app .rb{display:grid;height:72px;border-radius:16px;overflow:hidden;font:700 56px/72px var(--f-display);font-variant-numeric:tabular-nums}
+#app .rb .us{background:var(--us);color:#fff;text-align:right;padding-right:14px}
+#app .rb .them{background:var(--sky);color:var(--ink);padding-left:14px}
+#app .rf{align-self:flex-start;font-size:14px;font-weight:600;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
+#app .mrow{border:0;border-radius:14px;background:var(--surface2);padding:12px}
+#app .mrow .d{text-transform:none;color:var(--fg)}#app .mrow .r b{font-size:22px}
+
+/* full-screen goal sheets */
+#app .sheet.full{height:100%;max-height:none;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));gap:14px}
+#app .sheet.us,#app .sheet.mo{background:var(--us);color:#fff;--fg:#fff;--focus:#fff}
+#app .sheet.them{background:var(--sky);color:var(--ink);--fg:#2B0A13;--muted:#2B0A13;--focus:#2B0A13;--bg:#fff}
+#app .sheet.full .sheet-top h3{font-size:38px;line-height:1;min-width:0;overflow-wrap:anywhere}
+#app .sheet.full .sheet-top .lb{color:inherit;font-size:16px;min-height:48px}
+#app .sheet.full .hint{display:none}
+#app .mstep{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--us-deep);border-radius:20px;padding:10px}
+#app .them .mstep{background:#DCEFF8}
+#app .mstep button{flex:none;width:50px;height:50px;border-radius:25px;border:2px solid var(--sky);background:none;color:inherit;font-weight:600;font-size:16px;cursor:pointer}
+#app .them .mstep button{border-color:var(--ink)}
+#app .mstep label{display:flex;align-items:baseline;justify-content:center;gap:4px;min-width:0;font-size:15px}
+#app .mstep input{width:54px;border:0;background:none;color:inherit;text-align:right;padding:0;font:700 42px/1 var(--f-display)}
+#app .mstep input::placeholder{color:inherit;opacity:1}
+#app .sheet.full .perb{border-color:var(--fg)}
+#app .us .perb[aria-pressed="true"]{background:var(--sky);border-color:var(--sky);color:var(--ink)}
+#app .them .perb[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+#app .shirts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;flex:1 0 auto;align-content:space-evenly}
+#app .shirtb{border:0;background:none;color:inherit;padding:2px 0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;min-width:0}
+#app .shirtw{position:relative;display:block;color:var(--sky);width:94px}
+#app .shirtw svg{display:block;width:100%;height:auto}
+#app .shirtw b{position:absolute;left:0;right:0;top:27%;text-align:center;font:700 48px/1 var(--f-display);color:var(--us)}
+#app .shirtw b.three3{font-size:34px}
+#app .sheet.them .shirts{align-content:start}
+#app .them .shirtw{color:var(--ink)}#app .them .shirtw b{color:#fff}
+#app .sn{font-size:16px;font-weight:600;line-height:1.2;max-width:100%;overflow-wrap:anywhere}
+#app .shirtb:active{transform:scale(.94)}
+#app .sheet.us .foot .btn{border-color:var(--sky);color:#fff}
+#app .sheet.them .foot{display:flex;flex-direction:column;gap:12px}
+#app .numrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#app .sheet.full.mo{padding:0;gap:0}
+#app .mo-top{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;text-align:center}
+#app .mo-top p{font-size:18px;font-weight:600}
+#app .mo-top h3{line-height:1;overflow-wrap:anywhere}
+#app .mo-top .shirtw{width:min(330px,76vw,36vh);margin-top:12px;container-type:inline-size}
+#app .mo-top .shirtw b{font-size:200px;font-size:62cqw;top:25%}
+#app .mo-bot{flex:none;background:var(--sky);color:var(--ink);--fg:#2B0A13;--focus:#2B0A13;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px}
+#app .mo-score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;font:700 28px/1 var(--f-display)}
+#app .mo-score b{font-size:72px;white-space:nowrap}#app .mo-score span:last-child{text-align:right;overflow-wrap:anywhere}
+#app .mo-bot .row{flex-wrap:nowrap}#app .mo-bot .row>*{flex:1 1 0}
+#app .mo-bot .btn.primary{background:var(--us);border-color:var(--us)}
+#app .ckbig{display:flex;align-items:baseline;gap:14px}#app .ckbig .ctime{font-size:64px}
+@media (prefers-reduced-motion: no-preference){.back.pop .sheet.mo{animation:mowipe .45s cubic-bezier(.2,.8,.2,1) both}@keyframes mowipe{from{clip-path:inset(0 44% 0 0)}to{clip-path:inset(0)}}}
+@media (max-width:359px){#app .mstep{padding:8px;gap:4px}#app .mstep button{width:44px;height:44px;font-size:14px}#app .mstep label span{display:none}#app .mstep input{width:44px;font-size:36px;text-align:center}#app .ctl .btn{font-size:13px}}
+@media (max-height:600px){#app .mo-top h3{max-height:72px}#app .mo-bot{gap:8px;padding-top:8px}#app .mo-score b{font-size:52px}#app .mo-bot .btn.big{min-height:48px}}
+@media (min-width:600px){#app .board.halves,#app .facts{margin-inline:0}}
 </style>
 <div id="app"></div>
 <script>window.CFG={url:"https://mncmuaygjgcdjpooojgp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uY211YXlnamdjZGpwb29vamdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODk5NTEsImV4cCI6MjEwODI2NTk1MX0.yrO_fN8BsfakIdOHKK-tgvUSsOSbSPjr33fwe3Tzoi8",vapid:"BFSIN5EDWAJ_23cVhilpU_vLFlrK0j9mmnussYjTT_a3wjd_113otOIp8cyUHU5WAIEUYpOl6-09u1Nqio5fgkI"};</script>
@@ -716,33 +873,66 @@ function emptyMatchView(){
   return '<section class="card empty"><h2>No match yet</h2><p>Add your squad, then create the first match.</p><div class="row" style="width:100%"><button class="btn" data-act="tab" data-tab="squad">Add squad</button><button class="btn primary" data-act="newMatch">New match</button></div></section>';
 }
 
+/* two halves: the split scoreboard, its timeline, and shirts */
+var PLUS='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>';
+var SHIRT='<svg aria-hidden="true" viewBox="0 0 100 92"><path d="M30 4 8 16 0 42l17 7 5-7v48h56V42l5 7 17-7-8-26L70 4c-10 12-30 12-40 0Z" fill="currentColor"/></svg>';
+function splitPct(us,them){return 50+Math.max(-2,Math.min(2,us-them))*6;}
+function splitCols(p){return 'minmax(0,'+p+'fr) minmax(0,'+(100-p)+'fr)';}
+function halvesHtml(m,pill){
+  function side(k,name,n){
+    var tag=ADMIN?'button':'div';
+    return '<'+tag+' class="half '+k+'"'+(ADMIN?' data-act="'+(k==='us'?'openUs':'openThem')+'" aria-label="Add a goal for '+name+'"':'')+'><span class="tname">'+name+'</span><span class="score'+(n>9?' two':'')+'">'+n+'</span>'+(ADMIN?'<span class="gb">'+PLUS+'Goal</span>':'')+'</'+tag+'>';
+  }
+  var p=splitPct(m.us,m.them);
+  return '<section class="board halves'+(m.status==='live'?' live':'')+'" aria-label="'+(m.status==='live'?'Live score':'Score')+'"><h2 class="vh">Chesham '+m.us+', '+esc(m.opp)+' '+m.them+'</h2><div class="lv-score" data-split="'+p+'" style="grid-template-columns:'+splitCols(p)+'">'+side('us','Chesham',m.us)+side('them',esc(m.opp),m.them)+'</div>'+pill+'</section>';
+}
+function clockPill(m){
+  var tag=ADMIN?'button':'div';
+  return '<'+tag+' class="cpill"'+(ADMIN?' data-act="clockSheet"':'')+'><span class="ctime" id="clk">'+fmtClock(matchMs(m))+'</span><span class="cper" id="clkp">'+clockLabel(m,elapsed(m))+'</span>'+(ADMIN?'<i class="chev" aria-hidden="true"></i>':'')+'</'+tag+'>';
+}
+function segPct(m,p){var t=teamOf(m),cp=m.clock.p||1;if(m.status==='final'||p<cp||(p===cp&&m.clock.brk))return 100;return p>cp?0:Math.min(100,elapsed(m)/(t.len*600));}
+function timelineHtml(m){
+  var t=teamOf(m),tot=t.n*t.len,h='',last={us:-99,them:-99};
+  for(var p=1;p<=t.n;p++)h+='<span class="seg"><i data-p="'+p+'" style="width:'+segPct(m,p)+'%"></i></span>';
+  h='<div class="segs">'+h+'</div>';
+  m.goals.filter(function(g){return g.min!=null;}).sort(function(a,b){return a.min-b.min;}).forEach(function(g){
+    var x=Math.max(3,Math.min(97,g.min/tot*100));if(x-last[g.team]<8)x=Math.min(97,last[g.team]+8);last[g.team]=x;
+    var pl=g.team==='us'&&g.scorer?byId(S.players,g.scorer):null;
+    h+='<b class="tk '+g.team+'" style="left:'+x.toFixed(1)+'%">'+(g.team==='us'?(g.scorer==='og'?'OG':pl&&pl.num?esc(pl.num):''):esc(g.num||''))+'</b>';
+  });
+  return '<div class="tline" aria-hidden="true">'+h+'</div>';
+}
+function shirtBtn(attrs,num,name){return '<button class="shirtb" '+attrs+'><span class="shirtw">'+SHIRT+'<b'+(String(num).length>2?' class="three3"':'')+'>'+num+'</b></span><span class="sn">'+(name||'&nbsp;')+'</span></button>';}
+function minStep(v){return '<div class="mstep"><button data-act="minAdj" data-d="-5" aria-label="5 minutes earlier">-5</button><button data-act="minAdj" data-d="-1" aria-label="1 minute earlier">-1</button><label><input id="gMin" readonly inputmode="none" aria-label="Minute" value="'+esc(v==null?'':v)+'" placeholder="-"><span>min</span></label><button data-act="minAdj" data-d="1" aria-label="1 minute later">+1</button><button data-act="minAdj" data-d="5" aria-label="5 minutes later">+5</button></div>';}
+
 function matchView(){
   var m=curMatch();
   if(!m)return emptyMatchView();
   var q=encodeURIComponent(m.venue||'');
   var h='';
   var isLive=m.status==='live',live=(isLive&&!ui.showFix),opp=esc(m.opp);
-  function scoreHtml(){return '<div class="lv-score"><div class="side"><div class="tname">Chesham</div><div class="score">'+m.us+'</div><button class="mini" data-act="adj" data-t="us" aria-label="Take one off Chesham score">-1 goal</button></div><div class="sep"></div><div class="side"><div class="tname">'+opp+'</div><div class="score">'+m.them+'</div><button class="mini" data-act="adj" data-t="them" aria-label="Take one off '+opp+' score">-1 goal</button></div></div>';}
-  if(live)h+='<div class="subbar"><span class="pill live">LIVE</span><span class="subc">'+esc([team().tab,m.comp].filter(Boolean).join(', '))+'</span><span class="wx chip" data-c="1" data-mid="'+m.id+'" title="Forecast"></span><button class="btn ghost sm" data-act="toggleFix">Details</button></div>';
+  if(live){
+    var tt=teamOf(m),cp=m.clock.p||1,un=tt.unit.toLowerCase();
+    h+=halvesHtml(m,clockPill(m))+timelineHtml(m);
+    h+=m.clock.brk?'<div class="ctl adm"><button class="btn" data-act="undoGoal"'+(m.goals.length?'':' disabled')+'>Undo goal</button><button class="btn primary grow" data-act="nextPeriod">Start '+un+' '+(cp+1)+'</button></div>'
+      :'<div class="ctl adm"><button class="btn" data-act="clockToggle">'+(m.clock.run?'Pause':'Resume')+'</button><button class="btn" data-act="undoGoal"'+(m.goals.length?'':' disabled')+'>Undo goal</button>'+(cp>=tt.n?'<button class="btn primary" data-act="status">End match</button>':'<button class="btn" data-act="endPeriod">End '+un+' '+cp+'</button>')+'</div>';
+  }
   else{
+    if(m.status==='final')h+=halvesHtml(m,'<div class="cpill"><span class="ctime ft">Full time</span></div>')+timelineHtml(m);
     if(isLive)h+='<div class="subbar"><button class="btn ghost sm" data-act="toggleFix">Back to live</button></div>';
-    h+='<section class="card fixture"><div class="fix-top"><h2>'+esc(m.comp||'Fixture')+'</h2>'+statusPill(m)+'</div><div class="vs">vs '+opp+'</div><div class="date">'+esc(fmtDate(m.date))+'</div>';
+    h+='<section class="card fixture"><div class="fix-top"><h2>'+esc(m.comp||'Fixture')+'</h2>'+statusPill(m)+'</div><div class="vs">Chesham v '+opp+'</div><div class="date">'+esc(fmtDate(m.date))+'</div>';
     h+='<div class="wx big" data-mid="'+m.id+'" aria-live="polite"></div>';
-    h+='<dl class="facts"><div><dt>Meet</dt><dd>'+esc(fmtTime(m.meet))+'</dd></div><div><dt>Kick off</dt><dd>'+esc(fmtTime(m.ko))+'</dd></div></dl>';
+    h+='<dl class="facts"><div><dt>Kick off</dt><dd>'+esc(fmtTime(m.ko))+'</dd></div><div><dt>Meet</dt><dd>'+esc(fmtTime(m.meet))+'</dd></div></dl>';
     if(m.venue)h+='<p class="venue"><b>Venue</b>'+esc(m.venue)+'</p>';
     if(REMOTE&&m.status==='upcoming')h+='<button class="btn" data-act="lifts" data-mid="'+m.id+'">\uD83D\uDE97 Lifts <span class="lfc" data-mid="'+m.id+'"></span></button>';
     if(m.venue)h+='<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Directions</a>';
     h+='</section>';
   }
   if(m.status==='upcoming')h+='<section class="card adm"><button class="btn primary big wide" data-act="status">Start match</button><p class="hint">Starts the clock'+(WA.on?' and posts the kick off details to WhatsApp':'')+'.</p></section>';
-  if(isLive){var e0=elapsed(m),tt=teamOf(m),cp=m.clock.p||1;
-    var pbtn=m.clock.brk?'<button class="btn primary big wide" data-act="nextPeriod">Start '+tt.unit.toLowerCase()+' '+(cp+1)+'</button>':cp>=tt.n?'<button class="btn big wide endbtn" data-act="status">End match</button>':'<button class="btn big wide endbtn" data-act="endPeriod">End '+tt.unit.toLowerCase()+' '+cp+' (break)</button>';
-    h+='<section class="board live'+(m.clock.run?' run':'')+'" aria-label="Live score"><div class="lv-clock"><div class="ctime" id="clk">'+fmtClock(matchMs(m))+'</div><div class="cper" id="clkp">'+clockLabel(m,e0)+'</div></div>'+scoreHtml()+'<div class="cbtns">'+(m.clock.brk?'':'<button class="btn" data-act="clockAdj" data-d="-1" aria-label="Take one minute off the clock">-1 min</button><button class="btn" data-act="clockAdj" data-d="1" aria-label="Add one minute to the clock">+1 min</button><button class="btn primary" data-act="clockToggle">'+(m.clock.run?'Pause':'Resume')+'</button>')+'</div></section>';
-  } else h+='<section class="board" aria-label="Score">'+scoreHtml()+'</section>';
-  var pAfter=isLive?'<div class="adm">'+pbtn+'</div>':'';
-  h+='<div class="goalbtns"><button class="btn primary goalbtn" data-act="openUs"><b>+ Goal</b><span>Chesham</span></button><button class="btn goalbtn" data-act="openThem"><b>+ Goal</b><span>'+opp+'</span></button></div>'+pAfter;
   if(m.status==='final'){var ug=m.us-m.goals.filter(function(x){return x.team==='us';}).length,ut=m.them-m.goals.filter(function(x){return x.team==='them';}).length;if(ADMIN&&(ug>0||ut>0))h+='<p class="hint">Scorers not added yet: '+(ug>0?ug+' Chesham':'')+(ug>0&&ut>0?', ':'')+(ut>0?ut+' '+opp:'')+'. Tap a goal button to add them. The score will not change.</p>';}
   var tl='';
+  if(m.status!=='upcoming')tl+='<button class="btn" data-act="adj" data-t="us">Chesham -1 goal</button><button class="btn" data-act="adj" data-t="them">'+opp+' -1 goal</button>';
+  else tl+='<button class="btn" data-act="openUs">Add Chesham goal</button><button class="btn" data-act="openThem">Add '+opp+' goal</button>';
   if(m.status!=='upcoming')tl+='<button class="btn primary wide" data-act="share">Share to WhatsApp</button>';
   tl+='<button class="btn" data-act="quick">Quick edit</button><button class="btn" data-act="editMatch">Edit match</button>';
   if(isLive)tl+='<button class="btn danger" data-act="status" data-confirm>End match early</button><button class="btn danger" data-act="resetMatch" data-confirm>Reset match</button>';
@@ -757,6 +947,7 @@ function matchView(){
     if(lastP!==null)gh+='</ul>';
     h+='<section class="card"><h2>Goals</h2>'+gh+'</section>';
   }
+  if(live)h+='<div class="subbar"><span class="subc">'+esc([team().tab,m.comp].filter(Boolean).join(', '))+'</span><span class="wx chip" data-c="1" data-mid="'+m.id+'" title="Forecast"></span><button class="btn ghost sm" data-act="toggleFix">Match details</button></div>';
   var more='';
   more+=toolsH;
 
@@ -818,7 +1009,7 @@ function resultsView(){
   var W=0,D=0,L=0,GF=0,GA=0;
   fin.forEach(function(m){var r=result(m);if(r==='W')W++;else if(r==='D')D++;else L++;GF+=m.us;GA+=m.them;});
   var h='';
-  h+='<section class="card"><h2>Season record</h2><div class="stats">'+[['Played',fin.length],['Won',W],['Drawn',D],['Lost',L],['Goals for',GF],['Goals against',GA]].map(function(x){return '<div class="stat"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></section>';
+  h+='<section class="season"><h2>'+(fin.length?'Won\u00A0'+W+', drew\u00A0'+D+', lost\u00A0'+L:'No results yet')+'</h2>'+(fin.length?'<p>'+GF+' scored<br>'+GA+' let in</p>':'')+'</section>';
   var lg=S.league&&S.league[team().id];
   if(lg&&lg.rows&&lg.rows.length){
     var left=tMatches().filter(function(m){return m.status==='upcoming';}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
@@ -826,16 +1017,16 @@ function resultsView(){
     h+='<section class="card"><h2>'+esc(lg.title||'League table')+'</h2><table class="lt"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>'+lg.rows.map(function(r,i){return '<tr class="'+(r.us?'us ':'')+(i===(lg.top||2)-1?'cut':'')+'"><td>'+(i+1)+'</td><td>'+esc(r.team)+'</td><td>'+r.mp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table><p class="hint">Top '+(lg.top||2)+' reach the final.'+(left.length?' Left to play: '+left.map(function(m){return esc(m.opp)+' ('+esc(shortDate(m.date))+')';}).join(', ')+'.':'')+(lg.asof?' Table as of '+esc(lg.asof)+'.':'')+'</p></section>';
     var lgi=stripCard(h);h=hh0+acc('league',esc(lg.title||'League table'),lgi);
   }
-  var all=tMatches().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
-  h+='<section class="card"><h2>Matches</h2>';
-  if(!all.length)h+='<p class="hint">No matches yet.</p>';
-  h+='<div class="list">'+all.map(function(m){
-    var score=m.status==='upcoming'?'':'<b>'+m.us+' - '+m.them+'</b>';
-    var named=m.goals.filter(function(g){return g.team==='us'&&g.scorer;}).length;
-    var miss=m.status==='final'?Math.max(0,m.us-named):0;
-    var flag=(ADMIN&&miss)?'<br><span class="pill" style="background:var(--claret);color:var(--on-claret)">Assign scorers ('+miss+')</span>':'';
-    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span>'+flag+(m.status==='upcoming'?'<br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>'+(REMOTE?'<br><span class="lfc tiny" data-mid="'+m.id+'"></span>':''):'')+'</span><span class="r">'+score+statusPill(m)+'</span></button>';
+  var byDate=function(a,b){return String(b.date).localeCompare(String(a.date));};
+  var done=tMatches().filter(function(m){return m.status!=='upcoming';}).sort(byDate),next=tMatches().filter(function(m){return m.status==='upcoming';}).sort(byDate).reverse();
+  if(done.length)h+='<section class="card"><h2>Results</h2><div class="list">'+done.map(function(m){
+    var named=m.goals.filter(function(g){return g.team==='us'&&g.scorer;}).length,miss=ADMIN&&m.status==='final'?Math.max(0,m.us-named):0;
+    return '<button class="rsplit" data-act="openMatch" data-mid="'+m.id+'"><span class="rl"><b>'+esc(m.opp)+'</b><span>'+(m.status==='live'?statusPill(m):esc(shortDate(m.date)))+'</span></span><span class="rb" style="grid-template-columns:'+splitCols(splitPct(m.us,m.them))+'"><span class="us"><span class="vh">Chesham </span>'+m.us+'</span><span class="them"><span class="vh">, '+esc(m.opp)+' </span>'+m.them+'</span></span>'+(miss?'<span class="rf">Add '+miss+(miss===1?' scorer':' scorers')+'</span>':'')+'</button>';
   }).join('')+'</div></section>';
+  if(next.length)h+='<section class="card"><h2>Coming up</h2><div class="list">'+next.map(function(m){
+    return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span><br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>'+(REMOTE?'<br><span class="lfc tiny" data-mid="'+m.id+'"></span>':'')+'</span><span class="r"><b>'+esc(fmtTime(m.ko))+'</b></span></button>';
+  }).join('')+'</div></section>';
+  if(!done.length&&!next.length)h+='<p class="hint">No matches yet.</p>';
   var tally={};
   tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
   var sc=Object.keys(tally).map(function(id){return {p:byId(S.players,id),n:tally[id]};}).filter(function(x){return x.p;}).sort(function(a,b){return b.n-a.n;});
@@ -852,8 +1043,15 @@ function sheetHtml(){
   var close='<button class="x" data-act="close" aria-label="Close">&times;</button>';
   if(s.type==='goalUs'){
     var list=sortedPlayers(teamPlayers(m.teamId).filter(function(p){return !m.squad.length||m.squad.indexOf(p.id)>-1;}));
-    h='<div class="sheet-top"><h3>Chesham goal</h3>'+close+'</div>';
-    h+=perRowHtml(m)+'<div class="stp"><button class="btn" data-act="minAdj" data-d="-5">-5</button><button class="btn" data-act="minAdj" data-d="-1">-1</button><label>Min<input class="field" id="gMin" readonly inputmode="none" value="'+esc(s.min==null?'':s.min)+'"></label><button class="btn" data-act="minAdj" data-d="1">+1</button><button class="btn" data-act="minAdj" data-d="5">+5</button></div><div class="picks">'+list.map(function(p){return '<button class="pick" data-act="addUs" data-pid="'+p.id+'"><b>'+(p.num?esc(p.num):'?')+'</b><span>'+esc(p.name)+(p.gk?' (GK)':'')+'</span></button>';}).join('')+'<button class="pick other" data-act="addUs" data-pid="og"><span>Own goal</span></button><button class="pick other" data-act="addUs" data-pid=""><span>Not sure</span></button></div>';
+    h='<div class="sheet-top"><h3>Who scored?</h3><button class="lb" data-act="close">Cancel</button></div>'+minStep(s.min)+perRowHtml(m);
+    h+='<div class="shirts">'+list.map(function(p){return shirtBtn('data-act="addUs" data-pid="'+p.id+'"',p.num?esc(p.num):'?',esc(p.name)+(p.gk?' (GK)':''));}).join('')+'</div><div class="row foot"><button class="btn" data-act="addUs" data-pid="og">Own goal</button><button class="btn" data-act="addUs" data-pid="">Not sure</button></div>';
+  } else if(s.type==='moment'){
+    var mg=byId(m.goals,s.gid);if(!mg)return '';
+    var mp=mg.scorer&&mg.scorer!=='og'?byId(S.players,mg.scorer):null,mn=mp?mp.name:mg.scorer==='og'?'Own goal':'Chesham';
+    h='<div class="mo-top"><p>Goal for Chesham'+(mg.min!=null?', '+mg.min+' min':'')+'</p><h3 style="font-size:'+Math.max(36,Math.min(92,Math.floor(720/Math.max(1,mn.length))))+'px">'+esc(mn)+'</h3><div class="shirtw">'+SHIRT+'<b>'+(mp&&mp.num?esc(mp.num):'')+'</b></div></div>';
+    h+='<div class="mo-bot"><div class="mo-score"><span>Chesham</span><b>'+m.us+'\u2013'+m.them+'</b><span>'+esc(m.opp)+'</span></div><button class="btn primary big wide" data-act="momentSend">'+(s.sent?'Send to WhatsApp again':'Send to WhatsApp')+'</button><div class="row"><button class="btn" data-act="momentUndo">Undo</button><button class="btn" data-act="close" data-autofocus>Back to match</button></div></div>';
+  } else if(s.type==='clock'){
+    h='<div class="sheet-top"><h3>Clock</h3>'+close+'</div><div class="ckbig"><span class="ctime" id="clk2">'+fmtClock(matchMs(m))+'</span><span>'+clockLabel(m,elapsed(m))+'</span></div>'+(m.clock.brk?'<p class="hint">The clock starts again with the next period.</p>':'<div class="ctl"><button class="btn" data-act="clockAdj" data-d="-1" aria-label="Take one minute off the clock">-1 min</button><button class="btn" data-act="clockAdj" data-d="1" aria-label="Add one minute to the clock">+1 min</button><button class="btn primary" data-act="clockToggle">'+(m.clock.run?'Pause':'Resume')+'</button></div>');
   } else if(s.type==='fix'){
     var fg=byId(m.goals,s.gid);
     if(!fg){h='<div class="sheet-top"><h3>Goal</h3>'+close+'</div>';}
@@ -876,10 +1074,9 @@ function sheetHtml(){
     h+='<div class="row"><button class="btn" data-act="qAdd" data-t="us">+ Chesham goal</button><button class="btn" data-act="qAdd" data-t="them">+ '+esc(qm.opp)+' goal</button></div>';
   } else if(s.type==='goalThem'){
     var on=m.oppNums.slice().sort(function(a,b){return (toInt(a.num)||0)-(toInt(b.num)||0);});
-    h='<div class="sheet-top"><h3>'+esc(m.opp)+' goal</h3>'+close+'</div>';
-    h+=perRowHtml(m)+'<div class="stp"><button class="btn" data-act="minAdj" data-d="-5">-5</button><button class="btn" data-act="minAdj" data-d="-1">-1</button><label>Min<input class="field" id="gMin" readonly inputmode="none" value="'+esc(s.min==null?'':s.min)+'"></label><button class="btn" data-act="minAdj" data-d="1">+1</button><button class="btn" data-act="minAdj" data-d="5">+5</button></div>';
-    if(on.length)h+='<div class="picks">'+on.map(function(n){return '<button class="pick" data-act="addThem" data-num="'+esc(n.num)+'"><b>'+esc(n.num)+'</b>'+(n.note?'<span>'+esc(n.note)+'</span>':'')+'</button>';}).join('')+'</div>';
-    h+='<label class="lab">Shirt number<input class="field" id="gNum" inputmode="numeric" maxlength="3" placeholder="or type a number"></label><div class="row"><button class="btn primary big" data-act="addThemTyped">Add goal</button><button class="btn big" data-act="addThem" data-num="">Number not known</button></div>';
+    h='<div class="sheet-top"><h3>'+esc(m.opp)+' goal</h3><button class="lb" data-act="close">Cancel</button></div>'+minStep(s.min)+perRowHtml(m);
+    h+='<div class="shirts">'+on.map(function(n){return shirtBtn('data-act="addThem" data-num="'+esc(n.num)+'"',esc(n.num),esc(n.note||''));}).join('')+'</div>';
+    h+='<div class="foot"><label class="lab">New shirt number<span class="numrow"><input class="field" id="gNum" inputmode="numeric" maxlength="3" placeholder="e.g. 7"><button class="btn primary" data-act="addThemTyped">Add goal</button></span></label><button class="btn wide" data-act="addThem" data-num="">Number not known</button></div>';
   } else if(s.type==='opp'){
     var cur=s.num?byId2(m.oppNums,s.num):null;
     h='<div class="sheet-top"><h3>'+esc(m.opp)+' number</h3>'+close+'</div>';
@@ -946,7 +1143,7 @@ function sheetHtml(){
     var all=tMatches().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
     h='<div class="sheet-top"><h3>Switch match</h3>'+close+'</div><div class="list">'+all.map(function(x){return '<button class="mrow" data-act="openMatch" data-mid="'+x.id+'"><span class="d">'+esc(shortDate(x.date))+'</span><span><span class="o">'+esc(x.opp)+'</span></span><span class="r">'+statusPill(x)+'</span></button>';}).join('')+'</div>';
   }
-  return '<div class="back" data-act="backdrop"><div class="sheet" role="dialog" aria-modal="true">'+h+'</div></div>';
+  return '<div class="back" data-act="backdrop"><div class="sheet'+({goalUs:' full us',goalThem:' full them',moment:' full mo'}[s.type]||'')+'" role="dialog" aria-modal="true">'+h+'</div></div>';
 }
 function byId2(arr,n){for(var i=0;i<arr.length;i++){if(arr[i].num===n)return arr[i];}return null;}
 
@@ -994,6 +1191,8 @@ function fx(){
     if(ui.tab==='results'){[].forEach.call(main.querySelectorAll('.stat b'),function(el){var n=parseInt(el.textContent,10);if(isNaN(n)||n<1||String(n)!==el.textContent.trim())return;var t0=null;(function st(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/650);el.textContent=Math.round(n*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st);})(performance.now());});}}
   var tix=['match','squad','results'].indexOf(ui.tab);if(main&&vk!==FX.view&&FX.tix!=null&&tix!==FX.tix&&tix>-1)main.classList.add(tix>FX.tix?'enter-r':'enter-l');FX.tix=tix;
   FX.view=vk;
+  var lv=app.querySelector('.lv-score');
+  if(lv&&m){var sp1=lv.getAttribute('data-split');if(FX.mid===m.id&&FX.split&&FX.split!==sp1){lv.style.gridTemplateColumns=splitCols(+FX.split);void lv.offsetWidth;lv.style.transition='grid-template-columns .5s cubic-bezier(.2,.8,.2,1)';lv.style.gridTemplateColumns=splitCols(+sp1);}FX.split=sp1;}
   var sc=app.querySelectorAll('.lv-score .score'),board=app.querySelector('.board');
   if(m&&sc.length===2){
     if(FX.mid===m.id&&FX.us!==null){
@@ -1001,7 +1200,7 @@ function fx(){
       if(m.us!==FX.us)fxBump(sc[0]);
       if(m.them!==FX.them)fxBump(sc[1]);
       if(du||dt){if(board){board.classList.remove(du?'flash':'flashT');void board.offsetWidth;board.classList.add(du?'flash':'flashT');}
-        fxBurst(board,du);try{if(ADMIN&&navigator.vibrate)navigator.vibrate(du?[40,40,90]:30);}catch(e){}}
+        if(!(ui.sheet&&ui.sheet.type==='moment'))fxBurst(board,du);try{if(ADMIN&&navigator.vibrate)navigator.vibrate(du?[40,40,90]:30);}catch(e){}}
     }
     if(FX.mid===m.id&&FX.st){
       if(FX.st==='live'&&m.status==='final'){var rr=result(m);fxBanner(board,'FULL TIME','ft',rr==='W'?2:0);}
@@ -1169,8 +1368,12 @@ function addGoal(team,extra){
   m.goals.push(g);if(!(m.status==='final'&&m[team]>had))m[team]=(m[team]||0)+1;
   if(m.status==='upcoming')m.status='live';
   if(m.status==='live'){pushWA(m);var qq=buildQuick(m).split('\n');pushNotify(qq[0],qq[1]||'',m);}
-  ui.sheet=null;toast('Goal added');commit();
+  ui.sheet=null;
+  if(team==='us'&&m.status==='live')ui.sheet={type:'moment',gid:g.id,sent:WA.on&&!TEST&&WA.ev.goalUs!==false};
+  else toast('Goal added');
+  commit();
 }
+function removeGoal(m,g){m.goals=m.goals.filter(function(x){return x!==g;});m[g.team]=Math.max(0,m[g.team]-1);toast('Goal removed: '+goalWho(m,g));ui.sheet=null;commit();}
 function addThem(numStr){
   var m=curMatch();var n=cleanNum(numStr);
   if(n&&!byId2(m.oppNums,n))m.oppNums.push({num:n,note:''});
@@ -1305,6 +1508,10 @@ app.addEventListener('click',function(e){
         ui.sheet={type:'lifts',mid:fs.mid};render();lfFetch(fs.mid,true);lfCounts();
       }).catch(function(){flash('Could not send, check your signal');el.classList.remove('busy');});
       break;}
+    case 'undoGoal':if(m.goals.length)removeGoal(m,m.goals[m.goals.length-1]);break;
+    case 'momentUndo':var mgu=ui.sheet&&byId(m.goals,ui.sheet.gid);if(mgu)removeGoal(m,mgu);break;
+    case 'momentSend':if(TEST){flash('Test mode: not posted');break;}var mtx=buildQuick(m);try{navigator.clipboard.writeText(mtx).catch(function(){});}catch(err){}openUrl(waUrl(mtx,m.teamId));break;
+    case 'clockSheet':ui.sheet={type:'clock'};render();break;
     case 'toggleMore':ui.more=!ui.more;render();break;
     case 'install':if(DEFER){DEFER.prompt();DEFER.userChoice&&DEFER.userChoice.then(function(){DEFER=null;render();});}else{ui.sheet={type:'install'};render();}break;
     case 'noInstall':try{localStorage.setItem(LS+'-noinstall','1');}catch(e){}render();break;
@@ -1380,7 +1587,7 @@ function failView(msg){
   S=null;
   app.innerHTML=headerHtml()+'<main><section class="card empty"><h2>Could not load</h2><p>'+esc(msg)+'</p><button class="btn primary" onclick="location.reload()">Try again</button></section></main>';
 }
-setInterval(function(){var c=document.getElementById('clk');if(!c||!S||!S.matches.length)return;var m=curMatch();if(!m||m.status!=='live')return;var e=elapsed(m);c.textContent=fmtClock(matchMs(m));var p=document.getElementById('clkp');if(p)p.textContent=clockLabel(m,e);},1000);
+setInterval(function(){var c=document.getElementById('clk');if(!c||!S||!S.matches.length)return;var m=curMatch();if(!m||m.status!=='live')return;var e=elapsed(m);c.textContent=fmtClock(matchMs(m));var p=document.getElementById('clkp');if(p)p.textContent=clockLabel(m,e);var c2=document.getElementById('clk2');if(c2)c2.textContent=c.textContent;[].forEach.call(app.querySelectorAll('.seg i'),function(i){i.style.width=segPct(m,+i.getAttribute('data-p'))+'%';});},1000);
 try{var st=localStorage.getItem(LS+'-team');if(st)ui.team=st;}catch(e){}
 render();
 setTimeout(function(){if(S===null&&!ui.failed){ui.failed=true;failView('The scorebook did not answer. Check your signal and try again.');}},9000);
