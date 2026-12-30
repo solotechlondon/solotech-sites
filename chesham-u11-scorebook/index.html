@@ -803,6 +803,9 @@ body{font-size:var(--t2);line-height:24px;padding-inline:var(--s2)}
 /* solid surfaces where glass is unsupported or unwanted */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--glass-page:var(--bg);--glass-ink:#3A1520}}
 @media (prefers-reduced-transparency: reduce),(prefers-contrast: more){:root,:root:not([data-theme="light"]){--glass-page:var(--bg);--glass-ink:#2B0A13;--glass:#531021;--blur:none}#app .half.them .gb{background:#fff}#app .half,#app .hero,#app .sheet.full{background-image:none}}
+.utiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ut{background:var(--surface2);border-radius:14px;padding:12px;display:flex;flex-direction:column}
+.ut b{font:700 40px/1 var(--f-display);font-variant-numeric:tabular-nums}.ut span{font-weight:600;font-size:15px}.ut small,.ul small{font-size:13px;color:var(--muted)}
+.ul{list-style:none;margin:0;padding:0}.ul li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.ul li:last-child{border:0}.ul li span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.ul time{font-size:14px;color:var(--muted);white-space:nowrap}
 </style>
 <div id="app"></div>
 <script>window.CFG={url:"https://mncmuaygjgcdjpooojgp.supabase.co",key:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1uY211YXlnamdjZGpwb29vamdwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2ODk5NTEsImV4cCI6MjEwODI2NTk1MX0.yrO_fN8BsfakIdOHKK-tgvUSsOSbSPjr33fwe3Tzoi8",vapid:"BFSIN5EDWAJ_23cVhilpU_vLFlrK0j9mmnussYjTT_a3wjd_113otOIp8cyUHU5WAIEUYpOl6-09u1Nqio5fgkI"};</script>
@@ -1159,7 +1162,7 @@ function matchView(){
     }).join('')+'</ul><button class="btn ghost" data-act="tab" data-tab="squad">'+(ADMIN?'Edit shirt numbers':'See full squad')+'</button></section>';
     more=mm1+acc('sq','Chesham squad',stripCard(more),sq.length);
   }
-  more+='<section class="card adm settings"><h2>Settings</h2><div class="wa"><label class="sw"><input type="checkbox" id="testOn"'+(TEST?' checked':'')+'><span>Test mode (no WhatsApp, no alerts)</span></label></div><div class="wa"><label class="sw"><input type="checkbox" id="waOn"'+(WA.on?' checked':'')+'><span>Post to WhatsApp</span></label><button class="lb" data-act="waSetup">Setup</button></div></section>';
+  more+='<section class="card adm settings"><h2>Settings</h2><div class="wa"><label class="sw"><input type="checkbox" id="testOn"'+(TEST?' checked':'')+'><span>Test mode (no WhatsApp, no alerts)</span></label></div><div class="wa"><label class="sw"><input type="checkbox" id="waOn"'+(WA.on?' checked':'')+'><span>Post to WhatsApp</span></label><button class="lb" data-act="waSetup">Setup</button></div>'+(REMOTE?'<button class="btn wide" data-act="use">App use and password</button>':'')+'</section>';
   h+='<div class="adm"><button class="btn ghost wide" data-act="toggleMore" aria-expanded="'+(ui.more?'true':'false')+'">'+(ui.more?'Hide extras':'Tools, squad and settings')+'</button></div>';
   if(ui.more)h+=more;
   h+='<button class="btn ghost wide" data-act="pick">Match history</button>';
@@ -1187,7 +1190,7 @@ function squadView(){
       return '<div class="prow"><input class="field pnum" inputmode="numeric" maxlength="3" placeholder="#" value="'+esc(p.num||'')+'" data-field="num" data-pid="'+p.id+'" aria-label="Shirt number for '+esc(p.name)+'"><input class="field" value="'+esc(p.name)+'" data-field="name" data-pid="'+p.id+'" aria-label="Name"><label class="gk"><input type="checkbox" data-field="gk" data-pid="'+p.id+'"'+(p.gk?' checked':'')+'> GK</label><button class="x" data-act="delPlayer" data-pid="'+p.id+'" data-confirm aria-label="Remove '+esc(p.name)+'">&times;</button></div>';
     }).join('')+'</div>';
   } else h+='<p>No players yet.</p>';
-  h+='</section><section class="card adm"><h2>Add a player</h2><div class="addrow"><input class="field pnum" id="nNum" inputmode="numeric" maxlength="3" placeholder="#" aria-label="Shirt number"><input class="field" id="nName" placeholder="Name" aria-label="Player name"><button class="btn primary" data-act="addPlayer">Add</button></div></section><section class="card adm"><h2>Backup</h2><p class="hint">Copy everything to move it to another phone or the web version.</p><div class="row"><button class="btn" data-act="copyBackup">Copy backup</button><button class="btn" data-act="restoreOpen">Restore</button></div></section>';
+  h+='</section><section class="card adm"><h2>Add a player</h2><div class="addrow"><input class="field pnum" id="nNum" inputmode="numeric" maxlength="3" placeholder="#" aria-label="Shirt number"><input class="field" id="nName" placeholder="Name" aria-label="Player name"><button class="btn primary" data-act="addPlayer">Add</button></div></section><section class="card adm"><h2>Backup</h2><p class="hint">Copy everything to move it to another phone or the web version.</p><div class="row"><button class="btn" data-act="copyBackup">Copy backup</button><button class="btn" data-act="restoreOpen">Restore</button></div></section>'+(REMOTE?'<section class="card adm"><h2>App use</h2><p class="hint">Who has opened the app, admin logins, alerts and the admin password.</p><button class="btn wide" data-act="use">App use and password</button></section>':'');
   return h;
 }
 
@@ -1288,7 +1291,7 @@ function sheetHtml(){
     h+='</div></details>';
     h+='<button class="btn primary big" data-act="saveMatch">'+(ed?'Save match':'Add game')+'</button>'+(ed?'<button class="btn danger" data-act="delMatch" data-confirm>Delete match</button>':'');
   } else if(s.type==='login'){
-    h='<div class="sheet-top"><h3>Admin login</h3>'+close+'</div><label class="lab">Password<input class="field" id="lPw" type="password" autocomplete="current-password" data-autofocus></label><div id="lErr" class="err" hidden>Wrong password.</div><button class="btn primary big" data-act="doLogin">Log in</button>';
+    h='<div class="sheet-top"><h3>Admin login</h3>'+close+'</div><label class="lab">Password<input class="field" id="lPw" type="password" autocomplete="current-password" data-autofocus></label><label class="lab">Your name (optional, shown in the login list)<input class="field" id="lName" maxlength="30" autocomplete="given-name" autocapitalize="words" value="'+esc(lfName())+'"></label><div id="lErr" class="err" hidden>Wrong password.</div><button class="btn primary big" data-act="doLogin">Log in</button>';
   } else if(s.type==='summary'){
     var sm0=byId(S.matches,s.mid)||m;
     h='<div class="sheet-top"><h3>Full time</h3>'+close+'</div><p class="hint"><b>'+esc(teamOf(sm0).name)+' '+sm0.us+' - '+sm0.them+' '+esc(sm0.opp)+'</b></p><label class="lab">Your summary<textarea class="field" id="smText" rows="5" data-autofocus placeholder="Write a few words for the parents (optional)">'+esc(sm0.sum||'')+'</textarea></label><p class="hint">Goes under the score and goals. Leave blank for no closing line.</p><button class="btn primary big wide" data-act="summaryPost">Post full time</button><button class="btn ghost wide" data-act="close">Not now</button>';
@@ -1306,6 +1309,8 @@ function sheetHtml(){
   } else if(s.type==='install'){
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
     h='<div class="sheet-top"><h3>Add to Home Screen</h3>'+close+'</div>'+(ios?'<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>':'<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>3 dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>');
+  } else if(s.type==='use'){
+    h=useSheet(close);
   } else if(s.type==='lifts'||s.type==='liftForm'){
     h=lfSheet(s,close);
   } else if(s.type==='welcome'){
@@ -1592,12 +1597,62 @@ function saveOpp(){
   ui.sheet=null;commit();
 }
 async function doLogin(){
-  var pw=$('#lPw').value;
+  var pw=$('#lPw').value,nm=$('#lName')?$('#lName').value.trim():'';
   try{
     var ok=await rpc('check_pw',{pw:pw});
-    if(ok===true){ADMIN=true;PW=pw;try{localStorage.setItem(LS+'-pw',pw);}catch(e){}ui.sheet=null;render();}
+    if(ok===true){ADMIN=true;PW=pw;try{localStorage.setItem(LS+'-pw',pw);if(nm)localStorage.setItem(LS+'-lname',nm);}catch(e){}ui.sheet=null;render();
+      rpc('record_admin_login',{pw:pw,p_name:nm,p_platform:platformName()}).catch(function(){});}
     else{var e1=$('#lErr');if(e1){e1.textContent='Wrong password.';e1.hidden=false;}}
   }catch(e){var e2=$('#lErr');if(e2){e2.textContent='Could not check. Try again.';e2.hidden=false;}}
+}
+/* app use: visits, installs, admin logins and the admin password */
+var USE={d:null,err:'',busy:false},lastVisit=0;
+function platformName(){var u=navigator.userAgent||'';if(/iphone|ipod/i.test(u))return 'iphone';if(/ipad/i.test(u)||(/macintosh/i.test(u)&&navigator.maxTouchPoints>1))return 'ipad';return /android/i.test(u)?'android':'other';}
+function recordVisit(){
+  if(!REMOTE||Date.now()-lastVisit<60000)return;
+  var dev=lfDev();if(dev==='anon')return;
+  lastVisit=Date.now();
+  rpc('record_visit',{p_device:dev,p_platform:platformName(),p_home:isStandalone(),p_alerts:PUSH.on}).catch(function(){});
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&S!==null)recordVisit();});
+async function loadUse(){
+  USE.err='';USE.d=null;render();
+  try{var d=await rpc('admin_stats',{pw:PW});if(d)USE.d=d;else USE.err='Your admin login is no longer valid. Log out and log in again.';}
+  catch(e){USE.err=/HTTP 404/.test(String(e&&e.message))?'Stats are not set up in the database yet.':'Could not load. Check your signal and try again.';}
+  if(ui.sheet&&ui.sheet.type==='use')render();
+}
+function whenTxt(v){
+  var d=new Date(v),n=new Date(),day=function(x){return new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();},k=Math.round((day(n)-day(d))/864e5);
+  var tm=p2(d.getHours())+':'+p2(d.getMinutes());
+  return (k===0?'Today':k===1?'Yesterday':d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}))+' '+tm;
+}
+var PLAT={iphone:'iPhone',ipad:'iPad',android:'Android',other:'Computer or other'};
+function useSheet(close){
+  var h='<div class="sheet-top"><h3>App use and password</h3>'+close+'</div>',d=USE.d;
+  if(USE.err)return h+'<p class="err" role="alert">'+esc(USE.err)+'</p><button class="btn" data-act="use">Try again</button>';
+  if(!d)return h+'<p class="hint" role="status">Loading</p>';
+  var tile=function(n,l,x){return '<div class="ut"><b>'+(+n||0)+'</b><span>'+l+'</span><small>'+x+'</small></div>';};
+  h+='<div class="utiles">'+tile(d.d30,'Opened it','in the last 30 days')+tile(d.today,'Opened it','today ('+(+d.d7||0)+' in 7 days)')
+    +(d.subs!=null?tile(d.subs,'Alerts on','phones signed up'):tile(d.alerts30,'Alerts on','seen in the last 30 days'))
+    +tile(d.home,'Home Screen','opened from the icon ('+(+d.home30||0)+' in 30 days)')+'</div>';
+  h+='<p class="hint">'+(d.since?'Counting since '+esc(whenTxt(d.since))+'. ':'')+'These are devices, not people. An iPhone that uses both Safari and the Home Screen app counts twice.</p>';
+  h+='<div class="card"><h2>Admin logins</h2>'+(d.logins.length?'<ul class="ul">'+d.logins.map(function(x){return '<li><span><b>'+esc(x.name||'No name given')+'</b><small>'+(PLAT[x.platform]||PLAT.other)+'</small></span><time>'+esc(whenTxt(x.at))+'</time></li>';}).join('')+'</ul>':'<p class="hint">None recorded yet. Phones that were already logged in show up the next time they log in.</p>')+'</div>';
+  h+='<div class="card"><h2>Latest devices</h2>'+(d.devices.length?'<ul class="ul">'+d.devices.map(function(x){var o=+x.opens||1;return '<li><span><b>'+(PLAT[x.platform]||PLAT.other)+'</b><small>'+[x.home?'Home Screen':'Browser',x.alerts?'alerts on':'alerts off',o+(o===1?' visit':' visits')].join(', ')+'</small></span><time>'+esc(whenTxt(x.last))+'</time></li>';}).join('')+'</ul>':'<p class="hint">None recorded yet.</p>')+'</div>';
+  h+='<div class="card"><h2>Admin password</h2>'+(d.can_change_pw?'<label class="lab">Current password<input class="field" id="cpOld" type="password" autocomplete="current-password"></label><label class="lab">New password (8 or more characters)<input class="field" id="cpNew" type="password" autocomplete="new-password"></label><label class="lab">New password again<input class="field" id="cpNew2" type="password" autocomplete="new-password"></label><div id="cpErr" class="err" role="alert" hidden></div><button class="btn primary wide" data-act="changePw">Change password</button><p class="hint">Other admin phones are logged out the next time they open the app or save.</p>':'<p class="hint">Changing the password here is not set up yet.</p>')+'</div>';
+  return h;
+}
+async function changePw(){
+  if(USE.busy)return;
+  var o=$('#cpOld').value,n=$('#cpNew').value,n2=$('#cpNew2').value;
+  var say=function(t){var e=$('#cpErr');if(e){e.textContent=t;e.hidden=false;}};
+  if(n.length<8)return say('Use 8 or more characters.');
+  if(n!==n2)return say('The new passwords do not match.');
+  USE.busy=true;
+  try{
+    if((await rpc('change_pw',{pw:o,new_pw:n}))===true){PW=n;try{localStorage.setItem(LS+'-pw',n);}catch(e){}ui.sheet=null;render();flash('Password changed');}
+    else say('The current password is wrong.');
+  }catch(e){say('Could not change it. Try again.');}
+  USE.busy=false;
 }
 function saveMatch(){
   var opp=$('#mOpp').value.trim();
@@ -1655,6 +1710,8 @@ app.addEventListener('click',function(e){
       else{ui.sheet={type:'login'};render();}
       break;
     case 'doLogin':doLogin();break;
+    case 'use':ui.sheet={type:'use'};loadUse();break;
+    case 'changePw':changePw();break;
     case 'pick':ui.sheet={type:'pick'};render();break;
     case 'openMatch':ui.mid=el.getAttribute('data-mid');ui.tab='match';ui.sheet=null;render();window.scrollTo(0,0);break;
     case 'newMatch':ui.sheet={type:'match',id:null};render();break;
@@ -1763,7 +1820,7 @@ app.addEventListener('change',function(e){
 app.addEventListener('input',function(e){if(e.target.id&&e.target.id.indexOf('waLink_')===0){var tk2=e.target.id.slice(7);WA.teams[tk2]=WA.teams[tk2]||{mode:'pick',link:''};WA.teams[tk2].link=e.target.value.trim();saveWA();}if(e.target.id==='sText'){var a=document.getElementById('waLink');if(a)a.href='https://wa.me/?text='+encodeURIComponent(e.target.value);}});
 app.addEventListener('keydown',function(e){
   if(e.key==='Enter'&&(e.target.id==='nName'||e.target.id==='nNum')){e.preventDefault();addPlayer();}
-  if(e.key==='Enter'&&e.target.id==='lPw'){e.preventDefault();doLogin();}
+  if(e.key==='Enter'&&(e.target.id==='lPw'||e.target.id==='lName')){e.preventDefault();doLogin();}
   if(e.key==='Enter'&&e.target.id==='gNum'){e.preventDefault();addThem(e.target.value);}
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ui.sheet){ui.sheet=null;render();}});
@@ -1785,7 +1842,7 @@ setTimeout(function(){if(S===null&&!ui.failed){ui.failed=true;failView('The scor
       setS(normalise(d0));ui.failed=false;setStatus('saved');
       var spw=null;try{spw=localStorage.getItem(LS+'-pw');}catch(e){}
       if(spw){try{if((await rpc('check_pw',{pw:spw}))===true){ADMIN=true;PW=spw;}}catch(e){}}
-      render();pushInit();welcomeCheck();lfCounts();
+      render();pushInit().then(recordVisit);setTimeout(recordVisit,4000);welcomeCheck();lfCounts();
       if(!d0&&ADMIN){save();}
     }catch(e){ui.failed=true;failView('Could not load. '+String(e&&e.message||e));}
     setInterval(poll,5000);
