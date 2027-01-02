@@ -560,6 +560,7 @@ body{font-size:15px;line-height:1.4;padding-inline:12px}
 #app .season{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-top:6px}
 #app .season h2{margin:0;font:700 40px/.98 var(--f-display);text-wrap:balance}
 #app .season p{flex:none;text-align:right;font-size:15px}
+#app .seasons{display:flex;flex-wrap:wrap;gap:8px}#app .seasons .btn{flex:1}#app .seasons .btn[aria-pressed="true"]{background:var(--claret);border-color:var(--claret);color:var(--on-claret)}
 #app .rsplit{display:flex;flex-direction:column;gap:5px;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
 #app .rl{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px}
 #app .rl b{font-weight:600;min-width:0;overflow-wrap:anywhere}#app .rl>span{flex:none;color:var(--muted)}#app .rl .pill{color:#fff}
@@ -823,7 +824,11 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){retur
 function uid(){return Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-4);}
 function p2(n){return n<10?'0'+n:''+n;}
 function today(){var d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-function fmtDate(s){if(!s)return 'Date to confirm';var a=s.split('-').map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});}
+function fmtDate(s){if(!s)return 'Date to confirm';var a=s.split('-').map(Number);var o={weekday:'short',day:'numeric',month:'short'};if(seasonOf(s)!==curSeason())o.year='numeric';return new Date(a[0],a[1]-1,a[2]).toLocaleDateString('en-GB',o);}
+/* a season runs August to July and is keyed by the year it starts; no date means this season */
+function seasonOf(s){var a=String(s||today()).split('-').map(Number);return a[1]>=8?a[0]:a[0]-1;}
+function curSeason(){return seasonOf(today());}
+function seasonName(y){return y+'/'+p2((y+1)%100);}
 function shortDate(s){if(!s)return '';var a=s.split('-').map(Number);var d=new Date(a[0],a[1]-1,a[2]);return d.getDate()+' '+d.toLocaleDateString('en-GB',{month:'short'});}
 function fmtTime(t){if(!t)return 'TBC';var a=t.split(':').map(Number);var h=a[0],m=a[1];return (h%12||12)+(m?':'+p2(m):'')+(h>=12?'pm':'am');}
 function toInt(v){var n=parseInt(v,10);return isFinite(n)?n:null;}
@@ -854,7 +859,9 @@ function teamOf(m){var t=byId(S.teams,m.teamId)||S.teams[0];
   if(m&&(m.n||m.len)){var c={};for(var k in t)c[k]=t[k];if(m.n){c.n=m.n;if(m.n!==t.n)c.unit=unitFor(m.n);}if(m.len)c.len=m.len;return c;}
   return t;}
 function tMatches(){var t=team();return S.matches.filter(function(m){return m.teamId===t.id;});}
-function teamPlayers(tid){return S.players.filter(function(p){return p.teamId===tid;});}
+function seasonsIn(list){var o={};list.forEach(function(m){o[seasonOf(m.date)]=1;});return Object.keys(o).map(Number).sort(function(a,b){return b-a;});}
+/* players marked left only show when looking at a past season's match */
+function teamPlayers(tid,m){var old=!!m&&seasonOf(m.date)!==curSeason();return S.players.filter(function(p){return p.teamId===tid&&(old||!p.left);});}
 function sortedPlayers(list){
   return list.slice().sort(function(a,b){
     var an=toInt(a.num),bn=toInt(b.num);
@@ -1032,7 +1039,7 @@ function buildKickoff(m){
   return L.join('\n');
 }
 function flash(msg){var o=app.querySelector('.toast');if(o)o.remove();var d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=msg;app.appendChild(d);setTimeout(function(){d.remove();},2200);}
-function result(m){return m.us>m.them?'W':m.us<m.them?'L':'D';}
+function result(m){if(m.us===m.them&&m.pens)return m.pens[0]>m.pens[1]?'W':'L';return m.us>m.them?'W':m.us<m.them?'L':'D';}
 function statusPill(m){
   if(m.status==='live')return '<span class="pill live">Live</span>';
   if(m.status==='final')return '<span class="pill '+result(m)+'">'+({W:'Won',D:'Drew',L:'Lost'})[result(m)]+'</span>';
@@ -1110,10 +1117,10 @@ function matchView(){
     if(fin)h+=halvesHtml(m,'<div class="cpill"><span class="ctime ft">Full time</span></div>')+timelineHtml(m)+'<!--inst-->'+teamsHtml();
     else h+=heroHtml((isLive?'<button class="btn" data-act="toggleFix">Back to live score</button>':'')+'<div class="htitle"><div class="hmeta"><span>'+esc(m.comp||'Fixture')+'</span>'+statusPill(m)+'</div><h2>Chesham v '+opp+'</h2><p>'+when+'</p></div>'+facts+wxb,m.opp.length>14?'long':'');
     if(m.status==='upcoming')h+='<section class="card adm"><button class="btn primary big wide" data-act="status">Start match</button><p class="hint">Starts the clock'+(WA.on?' and posts the kick off details to WhatsApp':'')+'.</p></section>';
-    h+='<section class="card fixture">'+(fin?'<div class="fix-top"><h2>Match details</h2>'+statusPill(m)+'</div><p>'+esc([m.comp,fmtDate(m.date)].filter(Boolean).join(', '))+'</p>'+facts:'');
+    h+='<section class="card fixture">'+(fin?'<div class="fix-top"><h2>Match details</h2>'+statusPill(m)+'</div><p>'+esc([m.comp,fmtDate(m.date)].filter(Boolean).join(', '))+'</p>'+(m.note?'<p><b>'+esc(m.note.charAt(0).toUpperCase()+m.note.slice(1))+'</b></p>':'')+(m.ko||m.meet?facts:''):'');
     if(m.venue)h+='<p class="venue"><b>Venue</b>'+esc(m.venue)+'</p>';
     if(REMOTE&&m.status==='upcoming')h+='<button class="btn" data-act="lifts" data-mid="'+m.id+'">\uD83D\uDE97 Lifts <span class="lfc" data-mid="'+m.id+'"></span></button>';
-    if(m.venue)h+='<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Directions</a>';
+    if(m.venue&&!/^(home|away)$/i.test(m.venue.trim()))h+='<a class="btn ghost" href="https://www.google.com/maps/search/?api=1&query='+q+'" target="_blank" rel="noopener">Directions</a>';
     h+='</section>';
   }
   if(m.status==='final'){var ug=m.us-m.goals.filter(function(x){return x.team==='us';}).length,ut=m.them-m.goals.filter(function(x){return x.team==='them';}).length;if(ADMIN&&(ug>0||ut>0))h+='<p class="hint">Scorers not added yet: '+(ug>0?ug+' Chesham':'')+(ug>0&&ut>0?', ':'')+(ut>0?ut+' '+opp:'')+'. Tap a goal button to add them. The score will not change.</p>';}
@@ -1187,35 +1194,38 @@ function squadView(){
       return '<div class="prow"><input class="field pnum" inputmode="numeric" maxlength="3" placeholder="#" value="'+esc(p.num||'')+'" data-field="num" data-pid="'+p.id+'" aria-label="Shirt number for '+esc(p.name)+'"><input class="field" value="'+esc(p.name)+'" data-field="name" data-pid="'+p.id+'" aria-label="Name"><label class="gk"><input type="checkbox" data-field="gk" data-pid="'+p.id+'"'+(p.gk?' checked':'')+'> GK</label><button class="x" data-act="delPlayer" data-pid="'+p.id+'" data-confirm aria-label="Remove '+esc(p.name)+'">&times;</button></div>';
     }).join('')+'</div>';
   } else h+='<p>No players yet.</p>';
-  h+='</section><section class="card adm"><h2>Add a player</h2><div class="addrow"><input class="field pnum" id="nNum" inputmode="numeric" maxlength="3" placeholder="#" aria-label="Shirt number"><input class="field" id="nName" placeholder="Name" aria-label="Player name"><button class="btn primary" data-act="addPlayer">Add</button></div></section><section class="card adm"><h2>Backup</h2><p class="hint">Copy everything to move it to another phone or the web version.</p><div class="row"><button class="btn" data-act="copyBackup">Copy backup</button><button class="btn" data-act="restoreOpen">Restore</button></div></section>';
+  h+='</section><section class="card adm"><h2>Add a player</h2><div class="addrow"><input class="field pnum" id="nNum" inputmode="numeric" maxlength="3" placeholder="#" aria-label="Shirt number"><input class="field" id="nName" placeholder="Name" aria-label="Player name"><button class="btn primary" data-act="addPlayer">Add</button></div></section><section class="card adm"><h2>Backup</h2><p class="hint">Copy everything to move it to another phone or the web version.</p><div class="row"><button class="btn" data-act="copyBackup">Copy backup</button><button class="btn" data-act="restoreOpen">Restore</button></div></section><section class="card adm"><h2>Past seasons</h2><p class="hint">Add old results from a file. Nothing already in the scorebook is changed.</p><button class="btn" data-act="pastOpen">Add past results</button></section>';
   return h;
 }
 
 function resultsView(){
-  var fin=tMatches().filter(function(m){return m.status==='final';});
+  var cs=curSeason(),all=tMatches(),yrs=seasonsIn(all);if(yrs.indexOf(cs)<0)yrs.unshift(cs);
+  var ys=yrs.indexOf(ui.season)>-1?ui.season:cs,sm=all.filter(function(m){return seasonOf(m.date)===ys;});
+  var fin=sm.filter(function(m){return m.status==='final';});
   var W=0,D=0,L=0,GF=0,GA=0;
   fin.forEach(function(m){var r=result(m);if(r==='W')W++;else if(r==='D')D++;else L++;GF+=m.us;GA+=m.them;});
   var h='';
   h+=heroHtml('<h2>'+(fin.length?'Won\u00A0'+W+', drew\u00A0'+D+', lost\u00A0'+L:'No results yet')+'</h2>'+(fin.length?'<p class="hstat"><span>'+GF+' scored</span><span>'+GA+' let in</span></p>':''));
-  var lg=S.league&&S.league[team().id];
+  if(yrs.length>1)h+='<div class="seasons" role="group" aria-label="Season">'+yrs.map(function(y){return '<button class="btn sm" data-act="season" data-y="'+y+'" aria-pressed="'+(y===ys)+'">'+seasonName(y)+'</button>';}).join('')+'</div>';
+  var lg=ys===cs&&S.league&&S.league[team().id];
   if(lg&&lg.rows&&lg.rows.length){
-    var left=tMatches().filter(function(m){return m.status==='upcoming';}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    var left=sm.filter(function(m){return m.status==='upcoming';}).sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
     var hh0=h;h='';
     h+='<section class="card"><h2>'+esc(lg.title||'League table')+'</h2><table class="lt"><thead><tr><th></th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th></tr></thead><tbody>'+lg.rows.map(function(r,i){return '<tr class="'+(r.us?'us ':'')+(i===(lg.top||2)-1?'cut':'')+'"><td>'+(i+1)+'</td><td>'+esc(r.team)+'</td><td>'+r.mp+'</td><td>'+r.w+'</td><td>'+r.d+'</td><td>'+r.l+'</td><td><b>'+r.pts+'</b></td></tr>';}).join('')+'</tbody></table><p class="hint">Top '+(lg.top||2)+' reach the final.'+(left.length?' Left to play: '+left.map(function(m){return esc(m.opp)+' ('+esc(shortDate(m.date))+')';}).join(', ')+'.':'')+(lg.asof?' Table as of '+esc(lg.asof)+'.':'')+'</p></section>';
     var lgi=stripCard(h);h=hh0+acc('league',esc(lg.title||'League table'),lgi);
   }
   var byDate=function(a,b){return String(b.date).localeCompare(String(a.date));};
-  var done=tMatches().filter(function(m){return m.status!=='upcoming';}).sort(byDate),next=tMatches().filter(function(m){return m.status==='upcoming';}).sort(byDate).reverse();
+  var done=sm.filter(function(m){return m.status!=='upcoming';}).sort(byDate),next=sm.filter(function(m){return m.status==='upcoming';}).sort(byDate).reverse();
   if(done.length)h+='<section class="card"><h2>Results</h2><div class="list">'+done.map(function(m){
     var named=m.goals.filter(function(g){return g.team==='us'&&g.scorer;}).length,miss=ADMIN&&m.status==='final'?Math.max(0,m.us-named):0;
-    return '<button class="rsplit" data-act="openMatch" data-mid="'+m.id+'"><span class="rl"><b>'+esc(m.opp)+'</b><span>'+(m.status==='live'?statusPill(m):esc(shortDate(m.date)))+'</span></span><span class="rb" style="grid-template-columns:'+splitCols(splitPct(m.us,m.them))+'"><span class="us"><span class="vh">Chesham </span>'+m.us+'</span><span class="them"><span class="vh">, '+esc(m.opp)+' </span>'+m.them+'</span></span>'+(miss?'<span class="rf">Add '+miss+(miss===1?' scorer':' scorers')+'</span>':'')+'</button>';
+    return '<button class="rsplit" data-act="openMatch" data-mid="'+m.id+'"><span class="rl"><b>'+esc(m.opp)+'</b><span>'+(m.status==='live'?statusPill(m):esc(shortDate(m.date)+(m.note?', '+m.note:'')))+'</span></span><span class="rb" style="grid-template-columns:'+splitCols(splitPct(m.us,m.them))+'"><span class="us"><span class="vh">Chesham </span>'+m.us+'</span><span class="them"><span class="vh">, '+esc(m.opp)+' </span>'+m.them+'</span></span>'+(miss?'<span class="rf">Add '+miss+(miss===1?' scorer':' scorers')+'</span>':'')+'</button>';
   }).join('')+'</div></section>';
   if(next.length)h+='<section class="card"><h2>Coming up</h2><div class="list">'+next.map(function(m){
     return '<button class="mrow" data-act="openMatch" data-mid="'+m.id+'"><span class="d">'+esc(shortDate(m.date))+'</span><span><span class="o">'+esc(m.opp)+'</span><br><span class="s">'+esc([m.comp,m.venue].filter(Boolean).join(', '))+'</span><br><span class="wx tiny" data-c="1" data-mid="'+m.id+'"></span>'+(REMOTE?'<br><span class="lfc tiny" data-mid="'+m.id+'"></span>':'')+'</span><span class="r"><b>'+esc(fmtTime(m.ko))+'</b></span></button>';
   }).join('')+'</div></section>';
   if(!done.length&&!next.length)h+='<p class="hint">No matches yet.</p>';
   var tally={};
-  tMatches().forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
+  sm.forEach(function(m){m.goals.forEach(function(g){if(g.team==='us'&&g.scorer&&g.scorer!=='og'){tally[g.scorer]=(tally[g.scorer]||0)+1;}});});
   var sc=Object.keys(tally).map(function(id){return {p:byId(S.players,id),n:tally[id]};}).filter(function(x){return x.p;}).sort(function(a,b){return b.n-a.n;});
   h+='<section class="card"><h2>Top scorers</h2>';
   if(sc.length)h+='<ul class="who-list">'+sc.map(function(x){return '<li class="tap" data-act="player" data-pid="'+x.p.id+'"><div class="shirt'+(x.p.num?'':' none')+'">'+(x.p.num?esc(x.p.num):'?')+'</div><div>'+esc(x.p.name)+'</div><div class="goalsn">'+x.n+(x.n===1?' goal':' goals')+' <span class="chv" aria-hidden="true">&rsaquo;</span></div></li>';}).join('')+'</ul>';
@@ -1229,7 +1239,7 @@ function sheetHtml(){
   var m=curMatch(),h='';
   var close='<button class="x" data-act="close" aria-label="Close">&times;</button>';
   if(s.type==='goalUs'){
-    var list=sortedPlayers(teamPlayers(m.teamId).filter(function(p){return !m.squad.length||m.squad.indexOf(p.id)>-1;}));
+    var list=sortedPlayers(teamPlayers(m.teamId,m).filter(function(p){return !m.squad.length||m.squad.indexOf(p.id)>-1;}));
     h='<div class="sheet-top"><h3>Who scored?</h3><button class="lb" data-act="close">Cancel</button></div>'+minStep(s.min)+perRowHtml(m);
     h+='<div class="shirts">'+list.map(function(p){return shirtBtn('data-act="addUs" data-pid="'+p.id+'"',p.num?esc(p.num):'?',esc(p.name)+(p.gk?' (GK)':''));}).join('')+'</div><div class="row foot"><button class="btn" data-act="addUs" data-pid="og">Own goal</button><button class="btn" data-act="addUs" data-pid="">Not sure</button></div>';
   } else if(s.type==='moment'){
@@ -1243,7 +1253,7 @@ function sheetHtml(){
     var fg=byId(m.goals,s.gid);
     if(!fg){h='<div class="sheet-top"><h3>Goal</h3>'+close+'</div>';}
     else if(fg.team==='us'){
-      var fl=sortedPlayers(teamPlayers(m.teamId).filter(function(p){return !m.squad.length||m.squad.indexOf(p.id)>-1;}));
+      var fl=sortedPlayers(teamPlayers(m.teamId,m).filter(function(p){return !m.squad.length||m.squad.indexOf(p.id)>-1;}));
       h='<div class="sheet-top"><h3>Who scored?'+(fg.min!=null?' '+fg.min+"'":'')+'</h3>'+close+'</div><p class="hint">Keeps the score and time.</p><div class="picks">'+fl.map(function(p){return '<button class="pick'+(fg.scorer===p.id?' on':'')+'" data-act="setScorer" data-pid="'+p.id+'"><b>'+(p.num?esc(p.num):'?')+'</b><span>'+esc(p.name)+(p.gk?' (GK)':'')+'</span></button>';}).join('')+'</div><div class="row"><button class="btn" data-act="setScorer" data-pid="og">Own goal</button><button class="btn" data-act="setScorer" data-pid="">Not sure</button></div>';
     } else {
       var fo=m.oppNums.slice().sort(function(a,b){return (toInt(a.num)||0)-(toInt(b.num)||0);});
@@ -1251,7 +1261,7 @@ function sheetHtml(){
     }
     if(fg){var tfx=teamOf(m),pb='';for(var pi2=1;pi2<=tfx.n;pi2++)pb+='<button class="btn perb" data-act="setPer" data-p="'+pi2+'" aria-pressed="'+(goalPer(m,fg)===pi2?'true':'false')+'">'+tfx.unit.charAt(0)+pi2+'</button>';h+='<p class="hint" style="margin:8px 0 4px">'+esc(tfx.unit)+'</p><div class="perrow">'+pb+'</div>';}
   } else if(s.type==='quick'){
-    var qm=byId(S.matches,s.id)||m,ql=sortedPlayers(teamPlayers(qm.teamId));
+    var qm=byId(S.matches,s.id)||m,ql=sortedPlayers(teamPlayers(qm.teamId,qm));
     var qg=qm.goals.map(function(g,i){return {g:g,i:i};}).sort(function(a,b){var am=a.g.min==null?9999:a.g.min,bm=b.g.min==null?9999:b.g.min;return am-bm||a.i-b.i;});
     h='<div class="sheet-top"><h3>Quick edit</h3><button class="btn primary" data-act="qDone">Done</button></div><p class="hint">'+esc(qm.opp)+', '+esc(shortDate(qm.date))+'</p>';
     h+='<div class="three"><label class="lab">Chesham<input class="field" id="qUs" inputmode="numeric" maxlength="2" value="'+qm.us+'"></label><label class="lab">'+esc(qm.opp)+'<input class="field" id="qThem" inputmode="numeric" maxlength="2" value="'+qm.them+'"></label><label class="lab">Kick off<input class="field" type="time" id="qKo" value="'+esc(qm.ko||'')+'"></label></div>';
@@ -1297,12 +1307,12 @@ function sheetHtml(){
     var msg=mode==='quick'?buildQuick(m):buildMsg(m);
     h='<div class="sheet-top"><h3>Share to WhatsApp</h3>'+close+'</div><div class="row"><button class="btn'+(mode==='quick'?' primary':'')+'" data-act="shareMode" data-mode="quick">Quick update</button><button class="btn'+(mode==='full'?' primary':'')+'" data-act="shareMode" data-mode="full">Full report</button></div><label class="lab">Message<textarea class="field" id="sText" rows="10">'+esc(msg)+'</textarea></label><div class="row"><button class="btn primary big" data-act="shareOpen">Open WhatsApp</button><button class="btn big" data-act="copyMsg">Copy message</button></div><p class="hint">You can edit the message before sending.</p>';
   } else if(s.type==='player'){
-    var pl=byId(S.players,s.pid),rows=[],tot=0;
+    var pl=byId(S.players,s.pid),rows=[],rm=[],tot=0;
     S.matches.filter(function(x){return x.teamId===(pl&&pl.teamId);}).sort(function(a,b){return String(b.date).localeCompare(String(a.date));}).forEach(function(x){
-      var gl=x.goals.filter(function(g){return g.scorer===s.pid;});if(!gl.length)return;tot+=gl.length;
+      var gl=x.goals.filter(function(g){return g.scorer===s.pid;});if(!gl.length)return;tot+=gl.length;rm.push(x);
       var tx=teamOf(x),det=gl.map(function(g){var gp=goalPer(x,g);return (gp?tx.unit.charAt(0)+gp:'')+(g.min!=null?' '+g.min+"'":'');}).map(function(z){return z.trim();}).filter(Boolean).join(', ');
       rows.push('<button class="mrow" data-act="openMatch" data-mid="'+x.id+'"><span class="d">'+esc(shortDate(x.date))+'</span><span><span class="o">vs '+esc(x.opp)+'</span><br><span class="s">'+(det?esc(det):'Time not logged')+'</span></span><span class="r"><b>'+x.us+' - '+x.them+'</b><br><span class="s">'+gl.length+(gl.length===1?' goal':' goals')+'</span></span></button>');});
-    h='<div class="sheet-top"><h3>'+(pl?esc(pl.name):'Player')+': '+tot+(tot===1?' goal':' goals')+'</h3>'+close+'</div>'+(rows.length?'<div class="list">'+rows.join('')+'</div>':'<p class="hint">No goals logged yet.</p>');
+    h='<div class="sheet-top"><h3>'+(pl?esc(pl.name):'Player')+': '+tot+(tot===1?' goal':' goals')+'</h3>'+close+'</div>'+(rows.length?'<div class="list">'+rows.reduce(function(o,b,i){return o+seasonHead(rm,i)+b;},'')+'</div>':'<p class="hint">No goals logged yet.</p>');
   } else if(s.type==='install'){
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
     h='<div class="sheet-top"><h3>Add to Home Screen</h3>'+close+'</div>'+(ios?'<ol class="steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>':'<ol class="steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>3 dots</b> at the top right.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li><li>Open the app from the new icon.</li><li>Tap anywhere and press <b>Allow</b> for alerts.</li></ol>');
@@ -1326,9 +1336,11 @@ function sheetHtml(){
     h+='<p class="hint">To get a link: open the group in WhatsApp, tap its name, Invite via link, Copy link.</p><button class="btn primary big" data-act="close">Done</button>';
   } else if(s.type==='restore'){
     h='<div class="sheet-top"><h3>Restore backup</h3>'+close+'</div><p class="hint">Paste a backup copied from another phone or the web version. This replaces everything on this device.</p><label class="lab">Backup<textarea class="field" id="rText" rows="6" placeholder="Paste backup here"></textarea></label><div id="rErr" class="err" hidden>That does not look like a backup.</div><button class="btn danger big" data-act="doRestore" data-confirm>Replace everything with this backup</button>';
+  } else if(s.type==='past'){
+    h='<div class="sheet-top"><h3>Add past results</h3>'+close+'</div><p class="hint">Choose the past results file. Games that are already here are skipped.</p><label class="lab">File<input class="field" id="pFile" type="file"></label><div id="pErr" class="err" hidden></div><button class="btn primary big" data-act="doPast">Add results</button>';
   } else if(s.type==='pick'){
     var all=tMatches().slice().sort(function(a,b){return String(b.date).localeCompare(String(a.date));});
-    h='<div class="sheet-top"><h3>Switch match</h3>'+close+'</div><div class="list">'+all.map(function(x){return '<button class="mrow" data-act="openMatch" data-mid="'+x.id+'"><span class="d">'+esc(shortDate(x.date))+'</span><span><span class="o">'+esc(x.opp)+'</span></span><span class="r">'+statusPill(x)+'</span></button>';}).join('')+'</div>';
+    h='<div class="sheet-top"><h3>Switch match</h3>'+close+'</div><div class="list">'+all.map(function(x){return '<button class="mrow" data-act="openMatch" data-mid="'+x.id+'"><span class="d">'+esc(shortDate(x.date))+'</span><span><span class="o">'+esc(x.opp)+'</span></span><span class="r">'+statusPill(x)+'</span></button>';}).reduce(function(o,b,i){return o+seasonHead(all,i)+b;},'')+'</div>';
   }
   return '<div class="back" data-act="backdrop"><div class="sheet'+({goalUs:' full us',goalThem:' full them',moment:' full mo'}[s.type]||'')+'" role="dialog" aria-modal="true">'+h+'</div></div>';
 }
@@ -1404,6 +1416,7 @@ function fx(){
   if(open&&!FX.sheet){var bk=app.querySelector('.back');if(bk)bk.classList.add('pop');}
   FX.sheet=open;
 }
+function seasonHead(list,i){var y=seasonOf(list[i].date);return seasonsIn(list).length>1&&(!i||seasonOf(list[i-1].date)!==y)?'<h3 class="per">'+seasonName(y)+'</h3>':'';}
 function accOpen(k){return ui.acc&&(k in ui.acc)?!!ui.acc[k]:k==='league';}
 function acc(key,title,inner,count){var o=accOpen(key);return '<section class="card acc'+(o?' open':'')+'"><button class="acch" data-act="acc" data-k="'+key+'" aria-expanded="'+(o?'true':'false')+'"><span>'+title+'</span>'+(count!=null?'<em>'+count+'</em>':'')+'<i class="chev"></i></button><div class="accb"><div class="acci">'+inner+'</div></div></section>';}
 function stripCard(h){return h.replace(/^<section class="card"><h2>[\s\S]*?<\/h2>/,'').replace(/<\/section>$/,'');}
@@ -1591,6 +1604,18 @@ function saveOpp(){
   if(ex){ex.note=note||ex.note;}else m.oppNums.push({num:n,note:note});
   ui.sheet=null;commit();
 }
+async function addPast(){
+  var bad=function(t){var e=$('#pErr');if(e){e.textContent=t;e.hidden=false;}};
+  var f=$('#pFile');f=f&&f.files&&f.files[0];if(!f){bad('Choose a file first.');return;}
+  var d;try{d=JSON.parse(await f.text());}catch(e){d=null;}
+  if(!d||d.kind!=='past-results'||!Array.isArray(d.matches)||!Array.isArray(d.players)||!d.matches.every(function(m){return m&&m.id&&m.opp&&m.date&&byId(S.teams,m.teamId);})){bad('That is not a past results file.');return;}
+  var n=normalise({teams:S.teams,players:d.players,matches:d.matches});
+  var add=n.matches.filter(function(m){return !byId(S.matches,m.id);});
+  n.players.forEach(function(p){if(p.id&&!byId(S.players,p.id))S.players.push(p);});
+  S.matches=S.matches.concat(add);
+  if(add.length){ui.season=seasonOf(add[0].date);ui.team=add[0].teamId;ui.tab='results';}
+  ui.sheet=null;commit();flash(add.length?add.length+' past results added':'Those results are already here');
+}
 async function doLogin(){
   var pw=$('#lPw').value;
   try{
@@ -1645,7 +1670,7 @@ app.addEventListener('click',function(e){
   if(act==='saveMatch'||act==='shareOpen'){el.classList.remove('prog');void el.offsetWidth;el.classList.add('prog');}
   var m=curMatch();
   switch(act){
-    case 'team':ui.team=el.getAttribute('data-t');ui.mid=null;ui.sheet=null;try{localStorage.setItem(LS+'-team',ui.team);}catch(err){}render();window.scrollTo(0,0);break;
+    case 'team':ui.team=el.getAttribute('data-t');ui.mid=null;ui.season=null;ui.sheet=null;try{localStorage.setItem(LS+'-team',ui.team);}catch(err){}render();window.scrollTo(0,0);break;
     case 'tab':ui.tab=el.getAttribute('data-tab');ui.sheet=null;render();window.scrollTo(0,0);break;
     case 'close':ui.sheet=null;render();break;
     case 'notify':if(PUSH.on){ui.sheet={type:'alerts'};render();}else togglePush();break;
@@ -1731,6 +1756,9 @@ app.addEventListener('click',function(e){
     case 'share':ui.sheet={type:'share'};render();break;
     case 'shareOpen':var tx=$('#sText').value;try{navigator.clipboard.writeText(tx).catch(function(){});}catch(err){}flash('Message copied');openUrl(waUrl(tx,m?m.teamId:ui.team));break;
     case 'waSetup':ui.sheet={type:'wa'};render();break;
+    case 'season':ui.season=toInt(el.getAttribute('data-y'));render();break;
+    case 'pastOpen':ui.sheet={type:'past'};render();break;
+    case 'doPast':addPast();break;
     case 'restoreOpen':ui.sheet={type:'restore'};render();break;
     case 'copyBackup':try{navigator.clipboard.writeText(JSON.stringify(S)).then(function(){flash('Backup copied');},function(){flash('Could not copy');});}catch(err){flash('Could not copy');}break;
     case 'doRestore':
